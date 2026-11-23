@@ -2,9 +2,16 @@
 
 Projeto Integrador da disciplina de **Sistemas Distribuídos** — Instituto Federal Goiano, Campus Morrinhos.
 
-Aplicação monolítica em Spring Boot que informatiza o controle financeiro de uma organização. As funcionalidades e regras de negócio foram extraídas do livro **Delphi 4 — Contas a Pagar e a Receber**, de Kazuhiro Shiraishi e Pedro Luiz Côrtes (Editora Érica), adaptadas de uma aplicação desktop de 1999 para uma API REST.
+Aplicação em Spring Boot que informatiza o controle financeiro de uma organização. As funcionalidades e regras de negócio foram extraídas do livro **Delphi 4 — Contas a Pagar e a Receber**, de Kazuhiro Shiraishi e Pedro Luiz Côrtes (Editora Érica), adaptadas de uma aplicação desktop de 1999 para uma API REST.
 
-Esta é a **primeira etapa** do projeto. A segunda etapa decompõe esta aplicação em microsserviços.
+O back-end existe em duas versões, com as mesmas regras e as mesmas rotas:
+
+| Pasta | Versão | Entrega |
+|---|---|---|
+| [`monolito/`](monolito/) | Aplicação monolítica, um processo e um banco | 1ª etapa (04/10/2026) |
+| [`microsservicos/`](microsservicos/) | Sete serviços com Eureka, API Gateway, OpenFeign e Resilience4j | 2ª etapa (06/12/2026) |
+
+Este README descreve a execução do **monolito**. Para os microsserviços, siga [`microsservicos/README.md`](microsservicos/README.md). O banco de dados (passo 1) é o mesmo para as duas.
 
 ---
 
@@ -43,13 +50,17 @@ docker compose ps
 
 ### Passo 2 — Executar a aplicação
 
+Na pasta `monolito/`:
+
 **Linux, macOS ou Git Bash:**
 ```bash
+cd monolito
 ./mvnw spring-boot:run
 ```
 
 **Windows (PowerShell ou CMD):**
 ```bash
+cd monolito
 mvnw.cmd spring-boot:run
 ```
 
@@ -179,7 +190,7 @@ A organização é **por domínio, e não por camada**. Cada pasta de primeiro n
 
 | Objetivo | Comando |
 |---|---|
-| Compilar | `./mvnw clean compile` |
+| Compilar (dentro de `monolito/`) | `./mvnw clean compile` |
 | Empacotar | `./mvnw clean package` |
 | Executar os testes | `./mvnw test` |
 | Executar o .jar | `java -jar target/contas_pagar-0.0.1-SNAPSHOT.jar` |
@@ -193,7 +204,8 @@ A organização é **por domínio, e não por camada**. Cada pasta de primeiro n
 - [docs/PADROES-DE-PROJETO.md](docs/PADROES-DE-PROJETO.md) — padrões utilizados, com justificativa
 - [docs/DOCUMENTACAO.md](docs/DOCUMENTACAO.md) — descrição do problema, regras de negócio, requisitos e arquitetura
 - [docs/DIAGRAMAS.md](docs/DIAGRAMAS.md) — os seis diagramas exigidos: classes, componentes, pacotes, casos de uso, sequência e DER
-- [docs/Projeto-CPR.postman_collection.json](docs/Projeto-CPR.postman_collection.json) — coleção do Postman: 58 requisições em ordem de execução, com verificação automática de cada resposta
+- [docs/Projeto-CPR.postman_collection.json](docs/Projeto-CPR.postman_collection.json) — coleção do Postman: 58 requisições em ordem de execução, com verificação automática de cada resposta (monolito, porta 8080)
+- [docs/Projeto-CPR-microsservicos.postman_collection.json](docs/Projeto-CPR-microsservicos.postman_collection.json) — a mesma coleção apontando para o api-gateway (porta 9500)
 
 ---
 

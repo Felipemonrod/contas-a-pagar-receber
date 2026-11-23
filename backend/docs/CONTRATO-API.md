@@ -2,7 +2,15 @@
 
 Referência para quem consome esta API. Todos os exemplos são respostas reais capturadas da aplicação em execução.
 
-**Base:** `http://localhost:8080/api`
+**Base:**
+
+| Versão | Endereço |
+|---|---|
+| Microsserviços (2ª etapa) | `http://localhost:9500/api` — tudo passa pelo **api-gateway** |
+| Monolito (1ª etapa) | `http://localhost:8080/api` |
+
+As rotas, os parâmetros e o JSON são **os mesmos** nas duas versões. Nos microsserviços, o gateway encaminha cada rota ao serviço responsável (tabela em [`backend/microsservicos/api-gateway/README.md`](../microsservicos/api-gateway/README.md)); quem consome a API não precisa saber qual serviço atende.
+
 **Formato:** JSON · datas em `yyyy-MM-dd` · valores decimais com ponto
 
 ---
@@ -18,6 +26,9 @@ Referência para quem consome esta API. Todos os exemplos são respostas reais c
 | Recurso inexistente | 404 | erro |
 | Conflito de integridade | 409 | erro |
 | Regra de negócio violada | 422 | erro |
+| *(microsserviços)* Inserções demais no ciclo — RateLimiter | 429 | erro `LIMITE_REQUISICOES` |
+| *(microsserviços)* Outro serviço necessário fora do ar | 503 | erro `SERVICO_INDISPONIVEL` |
+| *(microsserviços)* Consultas simultâneas demais — Bulkhead | 503 | erro `SERVICO_OCUPADO` |
 
 **Formato de erro** (igual em todos os casos):
 
@@ -33,6 +44,26 @@ Referência para quem consome esta API. Todos os exemplos são respostas reais c
 
 Em erro 400, `campos` traz `[{ "campo": "valor", "mensagem": "O valor deve ser maior que zero" }]`.
 Nos demais, `campos` é `[]` e a mensagem já é legível para o usuário final.
+
+### Respostas próprias da versão em microsserviços
+
+**429 — limite de inserções.** Lançar título, registrar pagamento ou recebimento e os demais cadastros aceitam no máximo 20 inserções a cada 10 segundos por serviço. Acima disso:
+
+```json
+{ "status": 429, "erro": "LIMITE_REQUISICOES",
+  "mensagem": "Muitas requisicoes em pouco tempo. Aguarde alguns segundos e tente novamente." }
+```
+
+**503 — serviço necessário fora do ar.** Quando a operação depende de outro serviço que não respondeu (por exemplo, lançar título com o serviço de pessoas parado). Nada é gravado; basta tentar de novo depois:
+
+```json
+{ "status": 503, "erro": "SERVICO_INDISPONIVEL",
+  "mensagem": "Nao foi possivel consultar o servico de pessoas. Tente novamente em alguns segundos." }
+```
+
+**503 — serviço ocupado.** Consultas por período e relatórios executando ao mesmo tempo acima do limite (`SERVICO_OCUPADO`).
+
+**Cabeçalho `X-Correlation-Id`.** Toda resposta do gateway traz um identificador único da requisição. Ele aparece no log de todos os serviços por onde a requisição passou; informe-o ao relatar um erro.
 
 ---
 
@@ -417,7 +448,9 @@ A resposta traz `vencido: true` quando o cheque segue em carteira com a data de 
 | RN12 | Soma do rateio diferente do valor → **422** |
 | RN13 | Pessoa é inativada, nunca excluída |
 | — | `numeroTitulo` e `documento` são únicos → **422** em duplicidade |
-| — | Vencimento anterior à emissão → **422** |
+| — | Vencimento anterior à emissão → **422** (no lançamento; nos microsserviços, também na alteração) |
+| RN13 | *(microsserviços)* Pessoa inativa não recebe título novo nem cheque → **422** |
+| — | *(microsserviços)* Relatórios ignoram títulos com situação `CANCELADA` nos totais |
 
 As mensagens de erro já vêm em português e legíveis — podem ser exibidas direto ao usuário.
 
@@ -460,3 +493,5 @@ OPTIONS /api/pessoas   Origin: http://localhost:5173
 ```
 
 Para liberar outra porta, edite `cpr.cors.origens` em `application.properties` no backend.
+
+**Nos microsserviços**, o CORS é configurado só no api-gateway (`spring.cloud.gateway.server.webflux.globalcors` no `application.properties` dele), para as mesmas origens. Os serviços não configuram CORS: o cabeçalho viria duplicado e o navegador recusaria a resposta.
