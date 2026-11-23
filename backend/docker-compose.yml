@@ -13,14 +13,19 @@ services:
       MYSQL_DATABASE: cpr
       MYSQL_USER: cpr
       MYSQL_PASSWORD: cpr
+    # Porta 3307 no computador, 3306 dentro do conteiner. Evita conflito
+    # com um MySQL instalado localmente (que normalmente ocupa a 3306).
     ports:
-      - "3306:3306"
+      - "3307:3306"
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
       - --default-time-zone=-03:00
     volumes:
       - cpr-mysql-data:/var/lib/mysql
+      # Cria os bancos dos microsservicos na primeira subida (volume vazio).
+      # O banco "cpr" do monolito continua vindo de MYSQL_DATABASE.
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ucpr", "-pcpr"]
       interval: 10s

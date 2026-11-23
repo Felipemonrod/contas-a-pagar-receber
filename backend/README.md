@@ -80,7 +80,7 @@ A documentação completa da API, com todos os endpoints e exemplos, está na co
 | Campo | Valor |
 |---|---|
 | Host | `127.0.0.1` |
-| Porta | `3306` |
+| Porta | `3307` (no computador; `3306` dentro do conteiner) |
 | Banco | `cpr` |
 | Usuário | `cpr` |
 | Senha | `cpr` |
