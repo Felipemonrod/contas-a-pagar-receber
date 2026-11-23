@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -55,6 +56,7 @@ class ContaReceberIntegracaoTest {
     private static final long CLIENTE_ID = 10L;
     private static final long FORNECEDOR_ID = 20L;
     private static final long INEXISTENTE_ID = 999L;
+    private static final long CLIENTE_INATIVO_ID = 30L;
 
     private static final long CATEGORIA_ANALITICA_ID = 7L;
     private static final long CATEGORIA_CONSOLIDADA_ID = 3L;
@@ -75,6 +77,8 @@ class ContaReceberIntegracaoTest {
                 CLIENTE_ID, "Comercial Silva Ltda", "12.345.678/0001-90", true, List.of("CLIENTE")));
         when(pessoaIntegracao.buscar(FORNECEDOR_ID)).thenReturn(new PessoaResponse(
                 FORNECEDOR_ID, "Distribuidora Souza", "98.765.432/0001-10", true, List.of("FORNECEDOR")));
+        when(pessoaIntegracao.buscar(CLIENTE_INATIVO_ID)).thenReturn(new PessoaResponse(
+                CLIENTE_INATIVO_ID, "Cliente Inativo ME", "11.111.111/0001-11", false, List.of("CLIENTE")));
         when(pessoaIntegracao.buscar(INEXISTENTE_ID))
                 .thenThrow(new RecursoNaoEncontradoException("Pessoa", INEXISTENTE_ID));
 
@@ -203,6 +207,26 @@ class ContaReceberIntegracaoTest {
                 .andExpect(jsonPath("$.mensagem", containsString("consolidada")));
     }
 
+    @Test
+    @DisplayName("Cliente inativado (exclusao logica) nao recebe titulo novo (422)")
+    void clienteInativoRecusado() throws Exception {
+        postar("/api/contas-receber", tituloJson("CR-020", CLIENTE_INATIVO_ID))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.mensagem", containsString("inativa")));
+    }
+
+    @Test
+    @DisplayName("Alterar com vencimento anterior a emissao: 422 com a mensagem da regra")
+    void alterarComVencimentoAntesDaEmissao() throws Exception {
+        Long id = lancar(tituloJson("CR-021", CLIENTE_ID));
+
+        mvc.perform(put("/api/contas-receber/" + id).contentType(MediaType.APPLICATION_JSON)
+                        .content(tituloJson("CR-021", CLIENTE_ID, LocalDate.now().plusDays(10),
+                                LocalDate.now(), "1000.00", "[]")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.mensagem", is("O vencimento nao pode ser anterior a emissao.")));
+    }
+
     // ------------------------------------------------------ recebimento
 
     @Test
@@ -256,6 +280,14 @@ class ContaReceberIntegracaoTest {
         postar("/api/cheques", chequeJson("000102", FORNECEDOR_ID))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.mensagem", containsString("nao esta cadastrada como cliente")));
+    }
+
+    @Test
+    @DisplayName("Cheque de cliente inativado e recusado (422)")
+    void chequeDeClienteInativo() throws Exception {
+        postar("/api/cheques", chequeJson("000103", CLIENTE_INATIVO_ID))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.mensagem", containsString("inativa")));
     }
 
     // ------------------------------------------------------------ banco

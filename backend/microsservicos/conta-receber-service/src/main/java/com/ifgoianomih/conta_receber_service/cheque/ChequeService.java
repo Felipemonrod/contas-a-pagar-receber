@@ -88,6 +88,11 @@ public class ChequeService {
             throw new NegocioException(
                     "A pessoa '%s' nao esta cadastrada como cliente.".formatted(emitente.nome()));
         }
+        // Mesma regra dos titulos: pessoa inativada nao entra em operacao nova.
+        if (Boolean.FALSE.equals(emitente.ativo())) {
+            throw new NegocioException(
+                    "A pessoa '%s' esta inativa e nao pode receber novos titulos.".formatted(emitente.nome()));
+        }
 
         ContaCorrente conta = contaCorrenteRepository.findById(req.contaCorrenteId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
