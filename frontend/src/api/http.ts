@@ -10,11 +10,17 @@
  */
 
 /**
- * Endereco da API. O back-end sobe nesta porta e ja libera CORS para
- * http://localhost:5173 e http://127.0.0.1:5173, que sao os enderecos do Vite.
- * Se o back-end subir em outra porta, basta trocar esta linha.
+ * Endereco da API.
+ *
+ * Por padrao aponta para o api-gateway dos microsservicos (porta 9500), que
+ * repassa cada /api/... ao servico dono e ja libera CORS para os enderecos
+ * do Vite. As rotas sao as mesmas do monolito, entao so a porta muda.
+ *
+ * Para usar o monolito (porta 8080), por exemplo na comparacao entre as
+ * duas arquiteturas, suba o Vite com a variavel VITE_API_URL:
+ *   VITE_API_URL=http://localhost:8080/api npm run dev
  */
-export const BASE_URL = 'http://localhost:8080/api';
+export const BASE_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:9500/api';
 
 /**
  * Um campo rejeitado pela validacao. Vem preenchido somente nos erros 400;

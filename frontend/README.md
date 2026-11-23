@@ -91,16 +91,32 @@ executa pagamento de verdade.
 
 ### Subir a API
 
-Em dois terminais, dentro de `backend/`:
+**Microsserviços (padrão):** siga o passo a passo de
+[`backend/microsservicos/README.md`](../backend/microsservicos/README.md) —
+MySQL no Docker, `naming-server`, os serviços e por último o `api-gateway`.
+
+**Monolito:** em dois terminais, dentro de `backend/`:
 
 ```sh
 docker compose up -d
+cd monolito
 mvnw.cmd spring-boot:run
 ```
 
-A API sobe em `http://localhost:8080`, endereço definido em `BASE_URL`, no
-arquivo `src/api/http.ts`. O CORS já libera as portas 5173 e 3000. Com a API
-fora do ar, a tela de Clientes mostra um aviso com a opção de tentar de novo.
+Por padrão as telas falam com o **api-gateway dos microsserviços**, em
+`http://localhost:9500` (endereço definido em `BASE_URL`, no arquivo
+`src/api/http.ts`). O gateway repassa cada rota `/api/...` ao serviço
+responsável; as rotas são as mesmas do monolito. O CORS, liberado para as
+portas 5173 e 3000, é configurado no gateway. Com a API fora do ar, a tela de
+Clientes mostra um aviso com a opção de tentar de novo.
+
+Para usar o **monolito** (porta 8080), por exemplo na comparação entre as
+duas arquiteturas, informe o endereço ao subir o Vite:
+
+```sh
+# PowerShell
+$env:VITE_API_URL="http://localhost:8080/api"; npm run dev
+```
 
 ### Como a integração está organizada
 

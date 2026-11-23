@@ -320,6 +320,13 @@ public class ContaPagarService {
             throw new NegocioException("Titulo com pagamento registrado nao pode ser alterado.");
         }
 
+        // Mesma regra do lancamento. Sem esta conferencia, a data invalida so
+        // era barrada pelo CHECK do banco, e o usuario recebia o erro generico
+        // de restricao (409) em vez da mensagem da regra (422).
+        if (req.vencimento().isBefore(req.emissao())) {
+            throw new NegocioException("O vencimento nao pode ser anterior a emissao.");
+        }
+
         // Numero do titulo: so valida a unicidade se de fato mudou.
         if (!conta.getNumeroTitulo().equals(req.numeroTitulo())) {
             if (contaRepository.existsByNumeroTitulo(req.numeroTitulo())) {
@@ -388,6 +395,12 @@ public class ContaPagarService {
         if (!pessoa.temPapel(PAPEL_FORNECEDOR)) {
             throw new NegocioException(
                     "A pessoa '%s' nao esta cadastrada como fornecedor.".formatted(pessoa.nome()));
+        }
+        // Pessoa inativada (exclusao logica) continua no historico, mas nao
+        // recebe titulos novos.
+        if (Boolean.FALSE.equals(pessoa.ativo())) {
+            throw new NegocioException(
+                    "A pessoa '%s' esta inativa e nao pode receber novos titulos.".formatted(pessoa.nome()));
         }
         return pessoa;
     }
