@@ -208,3 +208,9 @@ tbody .empty-state { height: 80px; padding: 20px; text-align: center; color: #60
 /* Árvore de bancos: ação ao lado do nó e nó sem filhos. */
 .acao-no-no { margin-left: 10px; transform: scale(0.85); transform-origin: left center; }
 .no-vazio { padding: 4px 0; color: #606a73; font-style: italic; }
+
+/* Relatórios: gráficos (Apache ECharts) acima de cada tabela. */
+.grafico-painel { margin: 18px 0; padding: 14px 16px 12px; background: #f3f1ee; border: 1px solid #a9a39a; break-inside: avoid; }
+.grafico-painel h3 { margin: 0 0 10px; font-size: 13px; color: #000080; }
+.grafico-painel figcaption { margin-top: 10px; padding-top: 8px; border-top: 1px solid #d4d0c8; color: #20252a; line-height: 18px; }
+.grafico { width: 100%; min-width: 0; }

@@ -1,11 +1,24 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { setPlatformAPI } from 'echarts/core';
 import { instalarApiFalsa } from './test-utils/apiFalsa';
 import type { PessoaNova } from './api/tipos';
 
 HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
 HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
+
+/**
+ * O jsdom nao tem canvas, que o ECharts usa para medir a largura dos textos
+ * dos graficos. Uma estimativa simples basta: o teste confere o que e
+ * desenhado, nao a posicao exata de cada rotulo.
+ */
+setPlatformAPI({
+  measureText: (texto = '', fonte = '') => {
+    const tamanho = Number(/(\d+)px/.exec(fonte)?.[1] ?? 12);
+    return { width: texto.length * tamanho * 0.6 };
+  },
+});
 
 /**
  * Clientes que a API falsa ja tem no comeco de cada teste.

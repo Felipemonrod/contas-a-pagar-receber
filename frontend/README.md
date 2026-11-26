@@ -30,6 +30,11 @@ npm run relatorio  # gera docs/relatorio/RELATORIO.pdf
 - Campos agrupados, separadores pretos, relações com os cadastros, busca sem distinção de acentos e ordenação de clientes.
 - Plano de contas recolhível; duplo clique numa conta permite editá-la. Inclusão contínua mantém o formulário aberto.
 - Relatórios com seleção de origem, filtro de período para registros com data e impressão.
+- Gráficos nos relatórios com o **Apache ECharts**, nas cores da própria interface. Cada seção tem um gráfico acima da tabela, e a tabela continua mostrando os valores exatos:
+  - **Situação dos valores do período:** quanto já foi quitado, quanto está em aberto a vencer e quanto está vencido, a pagar e a receber.
+  - **A pagar e a receber por categoria:** em que categorias do plano de contas estão a despesa e a receita. As 7 maiores aparecem pelo nome e o restante é somado em "Outras".
+  - **Saldo vencido por tempo de atraso:** os títulos vencidos separados nas faixas de 1 a 30, 31 a 60, 61 a 90 e mais de 90 dias. É a chamada análise de envelhecimento, usada em cobrança.
+  - Abaixo de cada gráfico há uma frase com a conclusão principal, que também é lida pelo leitor de tela. O ECharts só é baixado quando a tela de Relatórios é aberta.
 - Modais com foco inicial, contenção do teclado pelo diálogo nativo, Escape e retorno do foco ao botão de origem.
 - Layout adaptado a telas menores, menu lateral recolhido e rolagem interna nas tabelas.
 
@@ -152,6 +157,8 @@ Os detalhes e as decisões estão em `docs/RELATORIO-IA.md`.
 - `src/screens/PlanoContasScreen.tsx`: árvore de categorias, por recursão.
 - `src/screens/DespesasScreen.tsx` e `JanelaGerarTitulo.tsx`: despesas previstas.
 - `src/screens/Reports.tsx`: relatórios consolidados da API.
+- `src/screens/graficos-do-relatorio.ts`: monta os três gráficos e a frase de leitura de cada um (funções puras, com testes).
+- `src/ui/Grafico.tsx`: área de desenho do ECharts, sem regra de negócio.
 - `src/screens/BancosScreen.tsx`: cadeia banco > agência > conta, em árvore.
 - `src/screens/CartoriosScreen.tsx`: cadastro de cartórios.
 - `src/screens/LancamentosScreen.tsx`: partida dobrada, com estorno.

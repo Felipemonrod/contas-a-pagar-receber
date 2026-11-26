@@ -15,6 +15,7 @@ import layouts from './form-layouts.json';
 import { groups, screens, type Entity } from './data';
 import { apiFalsaAtual, instalarApiFalsa } from './test-utils/apiFalsa';
 import { PESSOAS_DE_EXEMPLO } from './test-setup';
+import { criarContaPagar } from './api/contas-pagar';
 
 /**
  * Preenche um campo de data ou de numero.
@@ -483,6 +484,29 @@ it('Localizar filtra os títulos sem sair da tela', async () => {
 
     await user.click(screen.getByRole('button', { name: 'Imprimir' }));
     expect(print).toHaveBeenCalledOnce();
+  });
+
+  it('desenha o gráfico da situação do período com a leitura dos números', async () => {
+    // Um título a pagar de R$ 1.000,00, ainda sem pagamento.
+    await criarContaPagar({
+      numeroTitulo: 'GRAF-01',
+      pessoaId: 4,
+      tipoTitulo: 'DUPLICATA',
+      valor: 1000,
+      emissao: `${new Date().getFullYear()}-02-01`,
+      vencimento: `${new Date().getFullYear()}-02-28`,
+    });
+    window.location.hash = '#/relatorios';
+    render(<App />);
+
+    // O gráfico tem nome acessível com a conclusão, para o leitor de tela.
+    const grafico = await screen.findByRole('img', { name: /Situação dos valores do período/ });
+    expect(grafico).toHaveAccessibleName(/pago 0% do valor a pagar/);
+    expect(grafico.querySelector('svg')).not.toBeNull();
+
+    // Sem movimento por categoria nem títulos vencidos, não há gráfico vazio.
+    expect(screen.queryByRole('img', { name: /por categoria/ })).toBeNull();
+    expect(screen.queryByRole('img', { name: /tempo de atraso/ })).toBeNull();
   });
 
   it('recusa período invertido antes de chamar a API', async () => {

@@ -14,15 +14,27 @@
  *   /resumo         posição do período: a pagar, a receber e os saldos
  *   /por-categoria  totais agrupados por categoria do plano de contas
  *   /inadimplencia  títulos vencidos e ainda em aberto
+ *
+ * Cada seção tem um gráfico (Apache ECharts) acima da tabela: o gráfico
+ * mostra a proporção e a tendência, a tabela continua com os valores
+ * exatos. O que cada gráfico analisa está em `graficos-do-relatorio.ts`.
  */
 
-import { useState, type FormEvent } from 'react';
+import { lazy, Suspense, useMemo, useState, type FormEvent } from 'react';
 import { Button } from '../components';
 import { useRecurso } from '../hooks/useRecurso';
 import { obterInadimplencia, obterPorCategoria, obterResumo } from '../api/relatorios';
 import { displayValue } from '../data';
 import type { PosicaoApi } from '../api/tipos';
 import { Carregando, Erro, Vazio } from '../ui/estados';
+import {
+  alturaPorCategoria,
+  graficoDeAtraso,
+  graficoDeComposicao,
+  graficoPorCategoria,
+  principaisCategorias,
+  type GraficoMontado,
+} from './graficos-do-relatorio';
 
 /**
  * Periodo padrao: o ano corrente inteiro.
@@ -76,6 +88,33 @@ function Posicao({ titulo, posicao }: { titulo: string; posicao: PosicaoApi }) {
   );
 }
 
+/**
+ * O ECharts só é baixado quando esta tela é aberta. Ele é maior que todo o
+ * resto da aplicação junto, e as outras telas não usam gráfico.
+ */
+const Grafico = lazy(() => import('../ui/Grafico').then(modulo => ({ default: modulo.Grafico })));
+
+/** Gráfico com título e a frase que resume o que ele mostra. */
+function PainelDeGrafico({
+  titulo,
+  grafico,
+  altura,
+}: {
+  titulo: string;
+  grafico: GraficoMontado;
+  altura?: number;
+}) {
+  return (
+    <figure className="grafico-painel">
+      <h3>{titulo}</h3>
+      <Suspense fallback={<Carregando mensagem="Preparando o gráfico…" />}>
+        <Grafico opcoes={grafico.opcoes} descricao={`${titulo}. ${grafico.leitura}`} altura={altura} />
+      </Suspense>
+      <figcaption>{grafico.leitura}</figcaption>
+    </figure>
+  );
+}
+
 export function Reports() {
   // Campos do formulário e período exibido são estados separados: mexer nos
   // campos não refaz as consultas até clicar em Visualizar.
@@ -114,6 +153,21 @@ export function Reports() {
 
   const linhasDeCategoria = categorias.dados ?? [];
   const vencidos = inadimplencia.dados?.titulos ?? [];
+
+  // Memorizados para o gráfico só ser redesenhado quando os dados mudam,
+  // e não a cada tecla digitada nos campos de data.
+  const composicao = useMemo(
+    () => (resumo.dados ? graficoDeComposicao(resumo.dados) : null),
+    [resumo.dados],
+  );
+  const porCategoria = useMemo(
+    () => (categorias.dados ? graficoPorCategoria(categorias.dados) : null),
+    [categorias.dados],
+  );
+  const atraso = useMemo(
+    () => (inadimplencia.dados ? graficoDeAtraso(inadimplencia.dados.titulos) : null),
+    [inadimplencia.dados],
+  );
 
   return (
     <>
@@ -179,6 +233,10 @@ export function Reports() {
                 </dd>
               </div>
             </dl>
+
+            {composicao && (
+              <PainelDeGrafico titulo="Situação dos valores do período" grafico={composicao} altura={190} />
+            )}
           </>
         )}
 
@@ -187,6 +245,13 @@ export function Reports() {
         {categorias.erro && <Erro mensagem={categorias.erro} onTentarNovamente={recarregarTudo} />}
         {categorias.dados && !linhasDeCategoria.length && (
           <Vazio mensagem="Nenhum lançamento por categoria no período." />
+        )}
+        {porCategoria && (
+          <PainelDeGrafico
+            titulo="A pagar e a receber por categoria"
+            grafico={porCategoria}
+            altura={alturaPorCategoria(principaisCategorias(linhasDeCategoria).length)}
+          />
         )}
         {!!linhasDeCategoria.length && (
           <table>
@@ -218,6 +283,9 @@ export function Reports() {
         )}
         {inadimplencia.dados && !vencidos.length && (
           <Vazio mensagem="Nenhum título vencido em aberto. " />
+        )}
+        {atraso && (
+          <PainelDeGrafico titulo="Saldo vencido por tempo de atraso" grafico={atraso} />
         )}
         {!!vencidos.length && (
           <table>
