@@ -28,6 +28,7 @@ import {
   listarBancos,
 } from '../api/bancos';
 import { mensagemDoErro } from '../api/http';
+import { errosDeFormato, formatar, regraDo } from '../ui/regras-dos-campos';
 import type { AgenciaApi, BancoApi, ContaCorrenteApi } from '../api/tipos';
 import { Carregando, Erro, Vazio } from '../ui/estados';
 
@@ -75,6 +76,16 @@ export function BancosScreen({ onAviso }: { onAviso: (mensagem: string) => void 
   /** Grava o nível correspondente à janela aberta, incluindo ou alterando. */
   async function gravar() {
     if (!janela) return;
+
+    // Mesmo formato dos outros formulários (ex.: telefone com DDD).
+    const porRotulo = Object.fromEntries(
+      camposDaJanela(janela).map(({ nome, rotulo }) => [rotulo, campos[nome] ?? '']),
+    );
+    const [problema] = Object.entries(errosDeFormato(Object.keys(porRotulo), porRotulo));
+    if (problema) {
+      setErro(`${problema[0]}: ${problema[1]}`);
+      return;
+    }
 
     setSalvando(true);
     setErro('');
@@ -312,7 +323,7 @@ export function BancosScreen({ onAviso }: { onAviso: (mensagem: string) => void 
       ];
     }
     return [
-      { nome: 'numero', rotulo: 'Conta Corrente', limite: 20, obrigatorio: true },
+      { nome: 'numero', rotulo: 'Conta Corrente', limite: 15, obrigatorio: true },
       { nome: 'limite', rotulo: 'Limite', limite: 14, obrigatorio: false },
     ];
   }
@@ -365,11 +376,13 @@ export function BancosScreen({ onAviso }: { onAviso: (mensagem: string) => void 
                     id={`banco-${nome}`}
                     required={obrigatorio}
                     maxLength={limite}
+                    inputMode={regraDo(rotulo).modoDeEntrada}
+                    placeholder={regraDo(rotulo).exemplo}
                     type={nome === 'limite' ? 'number' : 'text'}
                     step={nome === 'limite' ? '0.01' : undefined}
                     min={nome === 'limite' ? '0' : undefined}
                     value={campos[nome] ?? ''}
-                    onChange={evento => alterar(nome)(evento.target.value)}
+                    onChange={evento => alterar(nome)(formatar(rotulo, evento.target.value))}
                   />
                 </div>
               ))}

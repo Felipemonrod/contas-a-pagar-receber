@@ -53,7 +53,7 @@ export function CartoriosScreen({ onAviso }: { onAviso: (mensagem: string) => vo
   const [janela, setJanela] = useState<Janela>(null);
   const [selecionado, setSelecionado] = useState<string>();
   const [salvando, setSalvando] = useState(false);
-  const [erroDoFormulario, setErroDoFormulario] = useState('');
+  const [erroDoFormulario, setErroDoFormulario] = useState<unknown>('');
 
   const recurso = useRecurso(() => listarCartorios(), 'cartorios');
   const cartorios = recurso.dados ?? [];
@@ -103,7 +103,7 @@ export function CartoriosScreen({ onAviso }: { onAviso: (mensagem: string) => vo
       onAviso(editando ? 'Cartório atualizado.' : 'Cartório cadastrado.');
       recurso.recarregar();
     } catch (problema: unknown) {
-      setErroDoFormulario(mensagemDoErro(problema));
+      setErroDoFormulario(problema);
     } finally {
       setSalvando(false);
     }
@@ -172,7 +172,7 @@ export function CartoriosScreen({ onAviso }: { onAviso: (mensagem: string) => vo
             record={janela.tipo === 'editar' ? janela.registro : undefined}
             onSave={gravar}
             onClose={() => setJanela(null)}
-            mensagemErro={erroDoFormulario}
+            erro={erroDoFormulario}
             salvando={salvando}
           />
         </Modal>

@@ -36,6 +36,8 @@ npm run relatorio  # gera docs/relatorio/RELATORIO.pdf
   - **Saldo vencido por tempo de atraso:** os títulos vencidos separados nas faixas de 1 a 30, 31 a 60, 61 a 90 e mais de 90 dias. É a chamada análise de envelhecimento, usada em cobrança.
   - Abaixo de cada gráfico há uma frase com a conclusão principal, que também é lida pelo leitor de tela. O ECharts só é baixado quando a tela de Relatórios é aberta.
 - Modais com foco inicial, contenção do teclado pelo diálogo nativo, Escape e retorno do foco ao botão de origem.
+- Campos com formato e limite iguais aos das colunas do banco. CPF/CNPJ, CEP e telefone já saem formatados enquanto se digita (`000.000.000-00` ou `00.000.000/0000-00`, `00000-000`, `(00) 00000-0000`). Os campos que só aceitam números ignoram letras.
+- Erros apontados no próprio campo: borda vermelha, motivo embaixo e o cursor levado ao primeiro campo com problema. Isso vale para a validação da tela e para os erros de campo que a API devolve no status 400 (`documento`, `telefones[0].numero`...), traduzidos para o rótulo da tela.
 - Layout adaptado a telas menores, menu lateral recolhido e rolagem interna nas tabelas.
 
 ## Dados
@@ -159,6 +161,7 @@ Os detalhes e as decisões estão em `docs/RELATORIO-IA.md`.
 - `src/screens/Reports.tsx`: relatórios consolidados da API.
 - `src/screens/graficos-do-relatorio.ts`: monta os três gráficos e a frase de leitura de cada um (funções puras, com testes).
 - `src/ui/Grafico.tsx`: área de desenho do ECharts, sem regra de negócio.
+- `src/ui/regras-dos-campos.ts`: máscara, limite e validação de cada campo, e tradução dos erros de campo da API para os rótulos.
 - `src/screens/BancosScreen.tsx`: cadeia banco > agência > conta, em árvore.
 - `src/screens/CartoriosScreen.tsx`: cadastro de cartórios.
 - `src/screens/LancamentosScreen.tsx`: partida dobrada, com estorno.

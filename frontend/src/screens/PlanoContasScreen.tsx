@@ -51,7 +51,7 @@ export function PlanoContasScreen({
   const [selecionada, setSelecionada] = useState<number>();
   const [fechadas, setFechadas] = useState<string[]>([]);
   const [salvando, setSalvando] = useState(false);
-  const [erroDoFormulario, setErroDoFormulario] = useState('');
+  const [erroDoFormulario, setErroDoFormulario] = useState<unknown>('');
 
   const recurso = useRecurso(() => listarArvore(), 'plano-contas');
   const arvore = recurso.dados ?? [];
@@ -85,7 +85,7 @@ export function PlanoContasScreen({
       if (valores['Inclusão Contínua'] === 'Sim') setJanela({ tipo: 'incluir' });
       else setJanela(null);
     } catch (problema: unknown) {
-      setErroDoFormulario(mensagemDoErro(problema));
+      setErroDoFormulario(problema);
     } finally {
       setSalvando(false);
     }
@@ -235,7 +235,7 @@ export function PlanoContasScreen({
             listas={listas}
             onSave={gravar}
             onClose={() => setJanela(null)}
-            mensagemErro={erroDoFormulario}
+            erro={erroDoFormulario}
             salvando={salvando}
           />
         </Modal>

@@ -72,7 +72,7 @@ export function TitulosScreen({
   const [busca, setBusca] = useState('');
   const [buscaDigitada, setBuscaDigitada] = useState('');
   const [salvando, setSalvando] = useState(false);
-  const [erroDoFormulario, setErroDoFormulario] = useState('');
+  const [erroDoFormulario, setErroDoFormulario] = useState<unknown>('');
 
   const recurso = useRecurso(() => operacoes.listar(), `titulos:${lado.direcao}`);
   // O formulario precisa das pessoas para o campo de escolha, e a gravacao
@@ -172,7 +172,7 @@ export function TitulosScreen({
       onAviso(editando ? 'Título atualizado.' : 'Título lançado.');
       recurso.recarregar();
     } catch (problema: unknown) {
-      setErroDoFormulario(mensagemDoErro(problema));
+      setErroDoFormulario(problema);
     } finally {
       setSalvando(false);
     }
@@ -268,7 +268,7 @@ export function TitulosScreen({
             listas={listas}
             onSave={gravar}
             onClose={() => setJanela(null)}
-            mensagemErro={erroDoFormulario}
+            erro={erroDoFormulario}
             salvando={salvando}
           />
         </Modal>

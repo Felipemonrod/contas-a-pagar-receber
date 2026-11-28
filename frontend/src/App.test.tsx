@@ -105,6 +105,71 @@ describe('fluxos do sistema financeiro', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
+  it('formata os campos enquanto digita e aponta o campo incompleto', async () => {
+    const api = apiFalsaAtual();
+    const user = userEvent.setup();
+    render(<App />);
+    expect(await screen.findByText('Editora Érica Ltda.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Incluir' }));
+    const dialog = screen.getByRole('dialog', { name: 'Cadastro de Cliente' });
+    await user.type(within(dialog).getByLabelText(/^Cliente/), 'Cliente Formatado');
+
+    // Só números digitados; o campo já mostra no formato gravado.
+    const documento = within(dialog).getByLabelText('CPF / CNPJ');
+    await user.type(documento, '123456789000000000000');
+    expect(documento).toHaveValue('12.345.678/9000-00');
+    const cep = within(dialog).getByLabelText('CEP');
+    await user.type(cep, '75690000');
+    expect(cep).toHaveValue('75690-000');
+
+    // Telefone sem os 10 dígitos: a tela diz qual campo e por quê, sem chamar a API.
+    const telefone = within(dialog).getByLabelText('Telefone');
+    await user.type(telefone, '6434');
+    const postsAntes = api.chamadas().filter(c => c.metodo === 'POST').length;
+    await user.click(within(dialog).getByRole('button', { name: 'Gravar' }));
+
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Telefone:');
+    expect(telefone).toHaveAttribute('aria-invalid', 'true');
+    expect(telefone).toHaveAccessibleDescription(/10 ou 11 dígitos/);
+    expect(telefone).toHaveFocus();
+    expect(api.chamadas().filter(c => c.metodo === 'POST')).toHaveLength(postsAntes);
+
+    // Ao corrigir, o aviso some.
+    await user.type(telefone, '651900');
+    expect(telefone).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('destaca o campo que a API recusou, e não só a mensagem geral', async () => {
+    // Guarda a API falsa e responde 400 só na gravação, como o back-end real.
+    const apiFalsa = vi.mocked(globalThis.fetch).getMockImplementation()!;
+    vi.mocked(globalThis.fetch).mockImplementation(async (entrada, opcoes) => {
+      if (opcoes?.method !== 'POST') return apiFalsa(entrada, opcoes);
+      const corpo = {
+        timestamp: '2026-11-28T10:00:00',
+        status: 400,
+        erro: 'VALIDACAO',
+        mensagem: 'Um ou mais campos estao invalidos.',
+        campos: [{ campo: 'enderecos[0].cidade', mensagem: 'A cidade e obrigatoria' }],
+      };
+      return new Response(JSON.stringify(corpo), { status: 400 });
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    expect(await screen.findByText('Editora Érica Ltda.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Incluir' }));
+    const dialog = screen.getByRole('dialog', { name: 'Cadastro de Cliente' });
+    await user.type(within(dialog).getByLabelText(/^Cliente/), 'Sem Cidade');
+    await user.type(within(dialog).getByLabelText('CPF / CNPJ'), '12345678901');
+    await user.click(within(dialog).getByRole('button', { name: 'Gravar' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Cidade: A cidade e obrigatoria',
+    );
+    expect(within(dialog).getByLabelText('Cidade')).toHaveAttribute('aria-invalid', 'true');
+  });
+
   it('mostra o estado de erro quando a API esta fora do ar', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
     render(<App />);

@@ -47,7 +47,7 @@ export function DespesasScreen({
   const [janela, setJanela] = useState<Janela>(null);
   const [selecionada, setSelecionada] = useState<string>();
   const [salvando, setSalvando] = useState(false);
-  const [erroDoFormulario, setErroDoFormulario] = useState('');
+  const [erroDoFormulario, setErroDoFormulario] = useState<unknown>('');
 
   const recurso = useRecurso(() => listarDespesas(), 'despesas');
   // Só contas analíticas aceitam lançamento (regra RN01), então são essas
@@ -128,7 +128,7 @@ export function DespesasScreen({
       onAviso(editando ? 'Despesa atualizada.' : 'Despesa cadastrada.');
       recurso.recarregar();
     } catch (problema: unknown) {
-      setErroDoFormulario(mensagemDoErro(problema));
+      setErroDoFormulario(problema);
     } finally {
       setSalvando(false);
     }
@@ -214,7 +214,7 @@ export function DespesasScreen({
             listas={listas}
             onSave={gravar}
             onClose={() => setJanela(null)}
-            mensagemErro={erroDoFormulario}
+            erro={erroDoFormulario}
             salvando={salvando}
           />
         </Modal>

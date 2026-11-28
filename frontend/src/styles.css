@@ -57,9 +57,10 @@ h1 { margin: 0; font-size: 24px; line-height: 29px; font-weight: 700; color: #1f
 .delphi-button.primary:active { background: #1b405d; }
 .delphi-button:active span { transform: translate(2px, 2px); }
 .delphi-button:disabled { opacity: .5; cursor: default; box-shadow: none; }
-.order-control { width: 190px; flex-shrink: 0; margin: -3px 8px -18px 0; z-index: 1; }
-.order-control label { display: block; margin-bottom: 5px; font-size: 12px; color: #606a73; }
-.order-control select { width: 100%; background: #fff; min-height: 34px; border: 1px solid #cdd3d8; border-radius: 4px; padding: 6px 9px; }
+/* Ordenação: rótulo ao lado da lista, dentro da faixa, como os outros campos. */
+.order-control { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.order-control label { font-size: 12px; line-height: 16px; white-space: nowrap; }
+.order-control select { width: 180px; height: 32px; padding: 5px 10px; color: #0d0d0d; background: #fff; border: 1px solid #474747; border-radius: 1px; box-shadow: inset 1px 1px 1px #0000002b; }
 .table-scroll { margin-top: 18px; overflow: auto; max-width: 100%; padding-bottom: 10px; }
 table { border-spacing: 0; table-layout: fixed; max-width: 100%; background: #f4f4f4; border: 1px solid #787878; border-radius: 2px; box-shadow: 5px 6px 9px #00000047; font-size: 12px; text-align: left; }
 th { height: 36px; padding: 8px 9px; background: #dbdbdb; border: 1px solid #8c8c8c; font-weight: 700; box-shadow: inset 1px 1px 1px #00000033, inset -1px -1px 1px #ffffff94; }
@@ -116,6 +117,11 @@ tbody .empty-state { height: 80px; padding: 20px; text-align: center; color: #60
 .field input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--navy); }
 .checkbox-field { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 8px; }
 .required-mark { color: #562810; }
+/* Campo recusado: borda e aviso no vermelho já usado nas mensagens de erro. */
+.field-invalido input, .field-invalido select { border-color: #850d16; box-shadow: inset 1px 1px 1px #0000002b, 0 0 0 1px #850d16; }
+.field-invalido label { color: #850d16; }
+.campo-erro { font-size: 12px; line-height: 16px; color: #850d16; }
+.field input::placeholder { color: #8a8f94; }
 .modal-footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin: 0 20px; padding: 16px 0; border-top: 1px solid #000; }
 .modal-footer .delphi-button { min-height: 30px; min-width: 92px; border-radius: 0; font-weight: 400; }
 .form-error { color: #850d16; margin: 0; line-height: 18px; }

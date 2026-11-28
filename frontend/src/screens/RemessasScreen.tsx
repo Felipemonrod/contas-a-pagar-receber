@@ -55,7 +55,7 @@ export function RemessasScreen({
   const [janela, setJanela] = useState<Janela>(null);
   const [selecionada, setSelecionada] = useState<string>();
   const [salvando, setSalvando] = useState(false);
-  const [erroDoFormulario, setErroDoFormulario] = useState('');
+  const [erroDoFormulario, setErroDoFormulario] = useState<unknown>('');
   const [data, setData] = useState(hoje());
 
   const recurso = useRecurso(() => listarRemessas(), 'remessas');
@@ -137,7 +137,7 @@ export function RemessasScreen({
       // O titulo saiu da lista de elegiveis: so pode estar numa remessa.
       elegiveis.recarregar();
     } catch (problema: unknown) {
-      setErroDoFormulario(mensagemDoErro(problema));
+      setErroDoFormulario(problema);
     } finally {
       setSalvando(false);
     }
@@ -238,7 +238,7 @@ export function RemessasScreen({
             listas={listas}
             onSave={enviar}
             onClose={() => setJanela(null)}
-            mensagemErro={erroDoFormulario}
+            erro={erroDoFormulario}
             salvando={salvando}
           />
         </Modal>

@@ -10,11 +10,13 @@
  * `onSave`, e quem traduz para o formato da API é o adapter da tela.
  */
 
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import formLayouts from './form-layouts.json';
 import { screens, type Entity, type RecordData } from './data';
 import { Button } from './components';
 import { TIPOS_DE_TITULO } from './adapters/titulos';
+import { ErroApi, mensagemDoErro } from './api/http';
+import { errosDaApiPorCampo, errosDeFormato, formatar, regraDo } from './ui/regras-dos-campos';
 
 /** Opções de um campo de escolha, indexadas pelo rótulo que a tela usa. */
 export type ListasDeEscolha = Record<string, string[]>;
@@ -32,7 +34,6 @@ const OBRIGATORIOS = ['Número do Título', 'Número do Cheque', 'Nova Conta'];
 /** Campos desenhados como caixa de marcar, e não como campo de texto. */
 const CAIXAS_DE_MARCAR = ['Consolidado', 'Inclusão Contínua'];
 
-/** O rótulo indica um valor em dinheiro? Define o tipo e o passo do campo. */
 /**
  * O rotulo indica um valor em dinheiro?
  *
@@ -56,7 +57,7 @@ export function RecordForm({
   onSave,
   onClose,
   bankOnly = false,
-  mensagemErro = '',
+  erro = '',
   salvando = false,
   camposSomenteLeitura = [],
 }: {
@@ -75,8 +76,12 @@ export function RecordForm({
   onClose: () => void;
   /** Modo reduzido do cadastro de banco, com apenas número e nome. */
   bankOnly?: boolean;
-  /** Erro vindo da API, exibido junto com os erros de validação locais. */
-  mensagemErro?: string;
+  /**
+   * Erro da última gravação: o próprio erro capturado pela tela, ou um texto
+   * da validação dela. Quando é um 400 da API, os campos recusados vêm junto
+   * e são destacados um a um no formulário.
+   */
+  erro?: unknown;
   /** Enquanto true, a gravação está em andamento e os botões ficam travados. */
   salvando?: boolean;
   /**
@@ -91,16 +96,62 @@ export function RecordForm({
   // `useId` gera um prefixo único por formulário, para que dois formulários
   // abertos não produzam dois campos com o mesmo id.
   const prefixo = useId();
-  const [values, setValues] = useState<Record<string, string>>({
-    Tipo: TIPOS_DE_TITULO.DUPLICATA,
-    ...record,
-  });
-  const [error, setError] = useState('');
+  const formulario = useRef<HTMLFormElement>(null);
 
   const layout = bankOnly
     ? [{ fields: ['Número', 'Banco'], separatorAfter: false }]
     : formLayouts[entity];
   const principal = bankOnly ? 'Banco' : screens[entity].primary;
+  const rotulos = layout.flatMap(linha => linha.fields);
+
+  // Um registro gravado antes das máscaras (ex.: CEP '75690000') já abre
+  // no formato certo; as máscaras não mudam um valor já formatado.
+  const [values, setValues] = useState<Record<string, string>>(() => {
+    const iniciais: Record<string, string> = { Tipo: TIPOS_DE_TITULO.DUPLICATA, ...record };
+    for (const rotulo of rotulos) {
+      if (iniciais[rotulo]) iniciais[rotulo] = formatar(rotulo, iniciais[rotulo]);
+    }
+    return iniciais;
+  });
+  /** Erros da validação local, por rótulo do campo. */
+  const [errosLocais, setErrosLocais] = useState<Record<string, string>>({});
+  /** Campos alterados depois do último erro da API, cujo aviso já não vale. */
+  const [corrigidos, setCorrigidos] = useState<string[]>([]);
+  const [erroJaVisto, setErroJaVisto] = useState<unknown>(erro);
+
+  // Um erro novo da API volta a mostrar todos os seus avisos.
+  if (erro !== erroJaVisto) {
+    setErroJaVisto(erro);
+    setCorrigidos([]);
+  }
+
+  const daApi =
+    erro instanceof ErroApi
+      ? errosDaApiPorCampo(erro.campos, rotulos)
+      : { porCampo: {}, semCampo: [] as string[] };
+  const errosDaApi = Object.fromEntries(
+    Object.entries(daApi.porCampo).filter(([rotulo]) => !corrigidos.includes(rotulo)),
+  );
+  /** Erro de cada campo: o local, se houver; senão, o da API. */
+  const errosPorCampo: Record<string, string> = { ...errosDaApi, ...errosLocais };
+  const camposComErro = rotulos.filter(rotulo => errosPorCampo[rotulo]);
+
+  /**
+   * Mensagem geral, acima dos botões. Com um campo só, repete o aviso dele;
+   * com vários, lista os campos, para o usuário saber o que procurar.
+   */
+  function mensagemGeral(): string {
+    if (camposComErro.length === 1) {
+      return `${camposComErro[0]}: ${errosPorCampo[camposComErro[0]]}`;
+    }
+    if (camposComErro.length > 1) {
+      return `Corrija os campos destacados: ${camposComErro.join(', ')}.`;
+    }
+    if (daApi.semCampo.length) return daApi.semCampo.join(' ');
+    // Erros da API em campos que o usuário já corrigiu não são repetidos.
+    if (erro instanceof ErroApi && erro.campos.length) return '';
+    return erro ? mensagemDoErro(erro) : '';
+  }
 
   /**
    * Devolve as opções de um campo de escolha, ou `null` quando o campo é de
@@ -128,28 +179,51 @@ export function RecordForm({
    * ida à rede para receber de volta um erro previsível. As regras de negócio
    * continuam sendo do back-end, e as mensagens dele chegam em `mensagemErro`.
    */
-  function validar(): string {
-    if (!values[principal]?.trim()) return `Preencha o campo ${principal}.`;
+  function validar(): Record<string, string> {
+    const erros = errosDeFormato(rotulos, values);
+
+    // O formulário usa `noValidate`, para todos os avisos saírem no mesmo
+    // padrão, embaixo do campo; por isso o obrigatório e o negativo são
+    // conferidos aqui, e não pelo balão do navegador.
+    for (const rotulo of rotulos) {
+      const valor = values[rotulo]?.trim() ?? '';
+      if (ehObrigatorio(rotulo) && !valor) erros[rotulo] = 'Campo obrigatório.';
+      if ((ehDinheiro(rotulo) || ehInteiro(rotulo)) && Number(valor) < 0) {
+        erros[rotulo] = 'O valor não pode ser negativo.';
+      }
+    }
 
     if (values['Conta de Crédito'] && values['Conta de Crédito'] === values['Conta de Débito']) {
-      return 'Escolha contas de crédito e débito diferentes.';
+      erros['Conta de Débito'] = 'Escolha contas de crédito e débito diferentes.';
     }
 
     const emissao = values['Data de Emissão'];
     const vencimento = values['Data de Vencimento'];
     if (emissao && vencimento && vencimento < emissao) {
-      return 'O vencimento deve ser igual ou posterior à emissão.';
+      erros['Data de Vencimento'] = 'O vencimento deve ser igual ou posterior à emissão.';
     }
 
-    return '';
+    return erros;
+  }
+
+  /** Campo que precisa ser preenchido: o principal e os da lista fixa. */
+  function ehObrigatorio(rotulo: string): boolean {
+    return (
+      rotulo === principal || OBRIGATORIOS.includes(rotulo) || (bankOnly && rotulo === 'Número')
+    );
   }
 
   function submit(evento: FormEvent) {
     evento.preventDefault();
 
-    const problema = validar();
-    if (problema) {
-      setError(problema);
+    const erros = validar();
+    setErrosLocais(erros);
+    const primeiro = rotulos.find(rotulo => erros[rotulo]);
+    if (primeiro) {
+      // Leva o cursor ao primeiro campo com problema.
+      formulario.current
+        ?.querySelector<HTMLElement>(`[data-rotulo="${CSS.escape(primeiro)}"]`)
+        ?.focus();
       return;
     }
 
@@ -175,34 +249,41 @@ export function RecordForm({
     return 'text';
   }
 
-  /** Limite de caracteres de alguns campos, por causa do banco do back-end. */
-  function limiteDoCampo(rotulo: string): number | undefined {
-    if (rotulo === 'CEP') return 9;
-    if (rotulo === 'Ramal') return 6;
-    if (rotulo === 'Pagamento (dias)' || rotulo === 'Desconto') return 20;
-    if (rotulo === 'Vendedor') return 50;
-    return undefined;
-  }
-
   /** Desenha um campo, escolhendo entre caixa de marcar, lista e digitação. */
   function campo(rotulo: string) {
     const id = `${prefixo}-${rotulo}`;
     const escolhas = opcoes(rotulo);
-    const obrigatorio =
-      rotulo === principal ||
-      OBRIGATORIOS.includes(rotulo) ||
-      (bankOnly && rotulo === 'Número');
+    const obrigatorio = ehObrigatorio(rotulo);
     const ehCaixa = CAIXAS_DE_MARCAR.includes(rotulo);
     const travado = camposSomenteLeitura.includes(rotulo);
 
-    /** Guarda o valor e limpa o erro anterior, que deixou de valer. */
+    const regra = regraDo(rotulo);
+    const problema = errosPorCampo[rotulo];
+    const idDoAviso = `${id}-erro`;
+
+    /** Guarda o valor já formatado e tira o aviso do campo, que deixou de valer. */
     const guardar = (valor: string) => {
-      setValues(anteriores => ({ ...anteriores, [rotulo]: valor }));
-      setError('');
+      setValues(anteriores => ({ ...anteriores, [rotulo]: formatar(rotulo, valor) }));
+      setErrosLocais(anteriores => {
+        const restantes = { ...anteriores };
+        delete restantes[rotulo];
+        return restantes;
+      });
+      setCorrigidos(anteriores => [...anteriores, rotulo]);
+    };
+
+    /** Liga o campo ao seu aviso, para o leitor de tela ler os dois juntos. */
+    const acessibilidade = {
+      'data-rotulo': rotulo,
+      'aria-invalid': problema ? true : undefined,
+      'aria-describedby': problema ? idDoAviso : undefined,
     };
 
     return (
-      <div className={`field ${ehCaixa ? 'checkbox-field' : ''}`} key={rotulo}>
+      <div
+        className={`field ${ehCaixa ? 'checkbox-field' : ''} ${problema ? 'field-invalido' : ''}`}
+        key={rotulo}
+      >
         <label htmlFor={id}>
           {rotulo}
           {obrigatorio && (
@@ -217,6 +298,7 @@ export function RecordForm({
           <input
             id={id}
             type="checkbox"
+            {...acessibilidade}
             checked={values[rotulo] === 'Sim'}
             onChange={evento => guardar(evento.target.checked ? 'Sim' : 'Não')}
           />
@@ -228,6 +310,7 @@ export function RecordForm({
             value={values[rotulo] || ''}
             required={obrigatorio}
             disabled={travado}
+            {...acessibilidade}
             onChange={evento => guardar(evento.target.value)}
           >
             <option value="">Selecione…</option>
@@ -249,18 +332,27 @@ export function RecordForm({
             type={tipoDoCampo(rotulo)}
             step={ehDinheiro(rotulo) ? '0.01' : ehInteiro(rotulo) ? '1' : undefined}
             min={ehDinheiro(rotulo) || ehInteiro(rotulo) ? '0' : undefined}
-            maxLength={limiteDoCampo(rotulo)}
+            maxLength={regra.maximo}
+            inputMode={regra.modoDeEntrada}
+            placeholder={regra.exemplo}
             readOnly={travado}
+            {...acessibilidade}
             value={values[rotulo] || ''}
             onChange={evento => guardar(evento.target.value)}
           />
+        )}
+
+        {problema && (
+          <span className="campo-erro" id={idDoAviso}>
+            {problema}
+          </span>
         )}
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit}>
+    <form ref={formulario} onSubmit={submit} noValidate>
       <div className="form-body">
         {layout.map((linha, indice) => (
           <div
@@ -277,9 +369,9 @@ export function RecordForm({
           </div>
         ))}
 
-        {(error || mensagemErro) && (
+        {mensagemGeral() && (
           <p className="form-error" role="alert">
-            {error || mensagemErro}
+            {mensagemGeral()}
           </p>
         )}
       </div>

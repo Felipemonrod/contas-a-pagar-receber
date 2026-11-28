@@ -58,7 +58,7 @@ export function PessoasScreen({
   const [selecionado, setSelecionado] = useState<string>();
   const [ordem, setOrdem] = useState('registro');
   const [salvando, setSalvando] = useState(false);
-  const [erroDoFormulario, setErroDoFormulario] = useState('');
+  const [erroDoFormulario, setErroDoFormulario] = useState<unknown>('');
 
   // A chave descreve a busca: quando ela muda, o hook consulta a API de novo.
   const recurso = useRecurso(() => listarPessoas(papel, busca), `pessoas:${papel}:${busca}`);
@@ -132,7 +132,7 @@ export function PessoasScreen({
       onAviso(editando ? 'Registro atualizado.' : 'Registro gravado.');
       recurso.recarregar();
     } catch (problema: unknown) {
-      setErroDoFormulario(mensagemDoErro(problema));
+      setErroDoFormulario(problema);
     } finally {
       setSalvando(false);
     }
@@ -277,7 +277,7 @@ export function PessoasScreen({
             record={janela.tipo === 'editar' ? janela.registro : undefined}
             onSave={gravar}
             onClose={() => setJanela(null)}
-            mensagemErro={erroDoFormulario}
+            erro={erroDoFormulario}
             salvando={salvando}
           />
         </Modal>

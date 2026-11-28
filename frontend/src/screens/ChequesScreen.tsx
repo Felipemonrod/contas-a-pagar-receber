@@ -51,7 +51,7 @@ export function ChequesScreen({
   const [janela, setJanela] = useState<Janela>(null);
   const [selecionado, setSelecionado] = useState<string>();
   const [salvando, setSalvando] = useState(false);
-  const [erroDoFormulario, setErroDoFormulario] = useState('');
+  const [erroDoFormulario, setErroDoFormulario] = useState<unknown>('');
   // Quando ligado, a lista vem de /cheques/a-depositar: os que estão em
   // carteira com a data de depósito já vencida.
   const [soADepositar, setSoADepositar] = useState(false);
@@ -147,7 +147,7 @@ export function ChequesScreen({
       onAviso(editando ? 'Cheque atualizado.' : 'Cheque cadastrado.');
       recurso.recarregar();
     } catch (problema: unknown) {
-      setErroDoFormulario(mensagemDoErro(problema));
+      setErroDoFormulario(problema);
     } finally {
       setSalvando(false);
     }
@@ -261,7 +261,7 @@ export function ChequesScreen({
             listas={listas}
             onSave={gravar}
             onClose={() => setJanela(null)}
-            mensagemErro={erroDoFormulario}
+            erro={erroDoFormulario}
             salvando={salvando}
           />
         </Modal>

@@ -40,7 +40,7 @@ export function LancamentosScreen({
   const [janela, setJanela] = useState<Janela>(null);
   const [selecionado, setSelecionado] = useState<string>();
   const [salvando, setSalvando] = useState(false);
-  const [erroDoFormulario, setErroDoFormulario] = useState('');
+  const [erroDoFormulario, setErroDoFormulario] = useState<unknown>('');
 
   const recurso = useRecurso(() => listarLancamentos(), 'lancamentos');
   const contas = useRecurso(() => listarAnaliticas(), 'plano-contas:analiticas');
@@ -93,7 +93,7 @@ export function LancamentosScreen({
       onAviso('Lançamento registrado.');
       recurso.recarregar();
     } catch (problema: unknown) {
-      setErroDoFormulario(mensagemDoErro(problema));
+      setErroDoFormulario(problema);
     } finally {
       setSalvando(false);
     }
@@ -166,7 +166,7 @@ export function LancamentosScreen({
             listas={listas}
             onSave={gravar}
             onClose={() => setJanela(null)}
-            mensagemErro={erroDoFormulario}
+            erro={erroDoFormulario}
             salvando={salvando}
           />
         </Modal>
