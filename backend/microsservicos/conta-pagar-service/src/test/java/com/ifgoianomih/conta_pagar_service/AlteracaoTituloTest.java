@@ -14,21 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Portado do monolito sem alterar cenarios nem asserts. A unica mudanca:
- * os fornecedores nao sao mais cadastrados via POST /api/pessoas (o
- * cadastro mora no pessoa-service); vem do mock da PessoaIntegracao
- * (ver ContaPagarTesteBase).
- *
- * Cenario: alteracao de titulo. Os casos aqui vieram de defeitos relatados
- * pelo front-end ao integrar, e existem para que nao voltem:
- *
- *  - reenviar o mesmo rateio num PUT estourava 409, porque o Hibernate
- *    emitia o INSERT antes do DELETE e colidia com a restricao de
- *    unicidade (conta, categoria);
- *  - numeroTitulo e pessoaId chegavam no corpo e eram ignorados em
- *    silencio, com a API respondendo 200 como se tivesse gravado.
- */
 @Transactional
 @DisplayName("Alteracao de titulo")
 class AlteracaoTituloTest extends ContaPagarTesteBase {
@@ -139,8 +124,6 @@ class AlteracaoTituloTest extends ContaPagarTesteBase {
     @Test
     @DisplayName("RN04 continua valendo na alteracao: nao aceita trocar para quem nao e fornecedor")
     void alterarParaPessoaSemPapel() throws Exception {
-        // No monolito o cliente era cadastrado aqui; agora vem do mock
-        // do pessoa-service com o papel CLIENTE apenas.
         Long cliente = CLIENTE_PURO;
 
         String corpo = """
@@ -177,8 +160,6 @@ class AlteracaoTituloTest extends ContaPagarTesteBase {
     @Test
     @DisplayName("alterar com vencimento anterior a emissao: 422 com a mensagem da regra")
     void alterarComVencimentoAntesDaEmissao() throws Exception {
-        // Antes da correcao so o CHECK do banco barrava, e a resposta era o
-        // 409 generico de restricao. Agora a regra e conferida no service.
         String corpo = """
                 { "numeroTitulo": "ALT-ORIGINAL", "pessoaId": %d, "tipoTitulo": "DUPLICATA",
                   "valor": 1000.00, "emissao": "2026-10-10", "vencimento": "2026-09-01" }

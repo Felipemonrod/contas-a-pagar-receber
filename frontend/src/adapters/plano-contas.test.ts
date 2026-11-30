@@ -1,10 +1,3 @@
-/**
- * Testes do adapter do Plano de Contas.
- *
- * O ponto central e a montagem do codigo da conta: o formulario do livro
- * pede a conta superior e o COMPLEMENTO, e a API guarda o codigo pronto.
- */
-
 import { describe, expect, it } from 'vitest';
 import {
   achatarArvore,
@@ -15,7 +8,6 @@ import {
 } from './plano-contas';
 import type { PlanoContaApi } from '../api/tipos';
 
-/** Pedaco da arvore que a API devolve, com tres niveis. */
 const arvore: PlanoContaApi[] = [
   {
     id: 2,

@@ -1,16 +1,3 @@
-/**
- * Tela de Lancamento Contabil, ligada a /api/lancamentos (livro, cap. 12).
- *
- * Partida dobrada: o valor sai de uma conta (credito) e entra em outra
- * (debito). As duas precisam ser DIFERENTES e ambas ANALITICAS, porque
- * conta consolidada nao recebe lancamento (regra RN01) — por isso os dois
- * campos sao alimentados por /plano-contas/analiticas, e nao pela arvore
- * inteira.
- *
- * Excluir nao apaga: ESTORNA. A API devolve 200 com o lancamento em
- * status ESTORNADO, e ele continua na lista, como manda a contabilidade.
- */
-
 import { useState } from 'react';
 import { Button, DataTable, Modal } from '../components';
 import { RecordForm, type ListasDeEscolha } from '../RecordForm';
@@ -48,7 +35,6 @@ export function LancamentosScreen({
   const lancamentos = recurso.dados ?? [];
   const linhas = lancamentos.map(lancamentoParaRegistro);
 
-  /** Os dois lados da partida dobrada oferecem as mesmas contas. */
   const rotulos = (contas.dados ?? []).map(rotuloDaConta);
   const listas: ListasDeEscolha = {
     'Conta de Crédito': rotulos,
@@ -73,7 +59,6 @@ export function LancamentosScreen({
     setJanela({ tipo: 'incluir' });
   }
 
-  /** Grava o lançamento, resolvendo as duas contas escolhidas. */
   async function gravar(valores: Record<string, string>) {
     const credito = acharContaPorRotulo(valores['Conta de Crédito'] ?? '', contas.dados ?? []);
     const debito = acharContaPorRotulo(valores['Conta de Débito'] ?? '', contas.dados ?? []);
@@ -175,7 +160,6 @@ export function LancamentosScreen({
       {janela?.tipo === 'estornar' && (
         <Modal title="Confirmar Estorno" compact onClose={() => setJanela(null)}>
           <div className="form-body">
-            {/* Estorno não apaga: o lançamento continua na lista, marcado. */}
             <p>Confirma o estorno deste lançamento? Ele continuará na lista, como estornado.</p>
             <strong>{janela.lancamento.descricao}</strong>
           </div>

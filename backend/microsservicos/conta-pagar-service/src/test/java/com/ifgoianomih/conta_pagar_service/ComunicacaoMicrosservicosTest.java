@@ -21,20 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ifgoianomih.conta_pagar_service.contapagar.ContaPagar;
 import com.ifgoianomih.conta_pagar_service.contapagar.ContaPagarRepository;
 
-/**
- * Enunciado, secao 9: "comunicacao entre microsservicos".
- *
- * Cenario: o conta-pagar-service so grava um titulo depois de consultar o
- * pessoa-service (RN04: a pessoa e fornecedor?) e o plano-conta-service
- * (RN01: a categoria aceita lancamento?). As duas consultas sao simuladas
- * pelos mocks de ContaPagarTesteBase.
- *
- * Resultados esperados:
- *  - cada lancamento consulta a pessoa e cada categoria do rateio;
- *  - nome/documento da pessoa e rotulo da categoria ficam copiados no
- *    titulo, para que a listagem nao precise chamar os outros servicos;
- *  - 404 do servico remoto vira 404 deste servico.
- */
 @Transactional
 @DisplayName("Comunicacao entre microsservicos")
 class ComunicacaoMicrosservicosTest extends ContaPagarTesteBase {

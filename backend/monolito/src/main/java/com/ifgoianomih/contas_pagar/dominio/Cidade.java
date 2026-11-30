@@ -9,11 +9,6 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-/**
- * 3FN: no livro, Cidade e Estado ficavam na propria linha do cliente.
- * Como a UF depende da cidade e nao do cliente, havia dependencia
- * transitiva. Aqui a cidade e entidade propria.
- */
 @Entity
 @Table(name = "cidade")
 @Getter

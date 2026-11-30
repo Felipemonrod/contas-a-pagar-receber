@@ -24,7 +24,6 @@ import com.ifgoianomih.contas_pagar.banco.BancoDtos.ContaCorrenteResponse;
 
 import jakarta.validation.Valid;
 
-/** Cadastro bancario: bancos, agencias e contas correntes (livro, cap. 9). */
 @RestController
 @RequestMapping("/api")
 public class BancoController {
@@ -35,9 +34,7 @@ public class BancoController {
         this.service = service;
     }
 
-    // ------------------------------------------------------------ banco
-
-    @GetMapping("/bancos")
+@GetMapping("/bancos")
     public List<BancoResponse> listarBancos(@RequestParam(required = false) String nome) {
         return service.listarBancos(nome);
     }
@@ -69,9 +66,7 @@ public class BancoController {
         return ResponseEntity.noContent().build();
     }
 
-    // ---------------------------------------------------------- agencia
-
-    @GetMapping("/agencias")
+@GetMapping("/agencias")
     public List<AgenciaResponse> listarAgencias(@RequestParam(required = false) Long bancoId) {
         return service.listarAgencias(bancoId);
     }
@@ -98,9 +93,7 @@ public class BancoController {
         return ResponseEntity.noContent().build();
     }
 
-    // --------------------------------------------------- conta corrente
-
-    @GetMapping("/contas-correntes")
+@GetMapping("/contas-correntes")
     public List<ContaCorrenteResponse> listarContas(@RequestParam(required = false) Long agenciaId) {
         return service.listarContas(agenciaId);
     }

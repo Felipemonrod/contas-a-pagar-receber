@@ -17,13 +17,6 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-/**
- * RELACIONAMENTO 1:N com ContaReceber - um titulo pode ser quitado em
- * varios recebimentos. No livro isso era um unico campo "Pagto" na propria
- * conta, o que impedia registrar recebimento parcial.
- *
- * RN07: quitacao e registro, nao exclusao.
- */
 @Entity
 @Table(name = "recebimento")
 @Getter

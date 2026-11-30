@@ -5,14 +5,6 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
-/**
- * Contexto do padrao STRATEGY.
- *
- * O Spring injeta automaticamente todas as implementacoes de PoliticaEncargo
- * registradas como @Component. Esta classe apenas soma o resultado de todas.
- *
- * Consequencia pratica: criar uma regra nova nao exige mexer aqui.
- */
 @Component
 public class CalculadoraEncargos {
 

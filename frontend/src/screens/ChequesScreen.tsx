@@ -1,14 +1,3 @@
-/**
- * Tela de Cheque Pre-Datado, ligada a /api/cheques (livro, cap. 16).
- *
- * Alem do cadastro, acompanha o ciclo do cheque: EM_CARTEIRA ->
- * DEPOSITADO -> COMPENSADO ou DEVOLVIDO. Mover no ciclo e um endpoint
- * proprio, entao e uma acao propria na tela, como a quitacao de titulo.
- *
- * A tela do livro tinha campos separados de Banco, Agencia e Conta; na API
- * isso e uma conta corrente so, e a resposta ja traz o texto formatado.
- */
-
 import { useState } from 'react';
 import { Button, DataTable, Modal } from '../components';
 import { RecordForm, type ListasDeEscolha } from '../RecordForm';
@@ -52,22 +41,18 @@ export function ChequesScreen({
   const [selecionado, setSelecionado] = useState<string>();
   const [salvando, setSalvando] = useState(false);
   const [erroDoFormulario, setErroDoFormulario] = useState<unknown>('');
-  // Quando ligado, a lista vem de /cheques/a-depositar: os que estão em
-  // carteira com a data de depósito já vencida.
   const [soADepositar, setSoADepositar] = useState(false);
 
   const recurso = useRecurso(
     () => (soADepositar ? listarChequesADepositar() : listarCheques()),
     `cheques:${soADepositar ? 'a-depositar' : 'todos'}`,
   );
-  // O emitente precisa ter o papel CLIENTE (regra da API).
   const clientes = useRecurso(() => listarPessoas('CLIENTE'), 'pessoas:CLIENTE');
   const contas = useRecurso(() => listarContasCorrentesAtivas(), 'contas-correntes:ativas');
 
   const cheques = recurso.dados ?? [];
   const linhas = cheques.map(chequeParaRegistro);
 
-  /** Os dois campos de escolha do formulário, vindos da API. */
   const listas: ListasDeEscolha = {
     Cliente: (clientes.dados ?? []).map(pessoa => pessoa.nome),
     'Conta Corrente': (contas.dados ?? []).map(conta => conta.identificacao),
@@ -85,7 +70,6 @@ export function ChequesScreen({
       onAviso('Selecione um cheque primeiro.');
       return;
     }
-    // A API so aceita alterar enquanto o cheque esta em carteira.
     if (cheque.situacao !== 'EM_CARTEIRA') {
       onAviso('Só é possível alterar cheque que ainda está em carteira.');
       return;
@@ -115,7 +99,6 @@ export function ChequesScreen({
     setJanela({ tipo: 'incluir' });
   }
 
-  /** Grava o cheque, resolvendo o cliente e a conta corrente escolhidos. */
   async function gravar(valores: Record<string, string>) {
     if (!janela || (janela.tipo !== 'incluir' && janela.tipo !== 'editar')) return;
     const editando = janela.tipo === 'editar' ? janela.cheque : undefined;
@@ -197,7 +180,6 @@ export function ChequesScreen({
     );
   }
 
-  /** Cheques em carteira cujo depósito já passou: merecem destaque. */
   const vencidos = cheques.filter(cheque => cheque.vencido);
 
   return (
@@ -229,7 +211,6 @@ export function ChequesScreen({
         </div>
       </div>
 
-      {/* Sem clientes ou sem contas ativas não há como cadastrar cheque. */}
       {clientes.erro && (
         <Erro
           mensagem={`Não foi possível carregar os clientes: ${clientes.erro}`}

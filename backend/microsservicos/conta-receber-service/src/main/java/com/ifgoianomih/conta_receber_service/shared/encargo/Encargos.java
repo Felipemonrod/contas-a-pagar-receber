@@ -2,12 +2,6 @@ package com.ifgoianomih.conta_receber_service.shared.encargo;
 
 import java.math.BigDecimal;
 
-/**
- * Resultado do calculo: quanto abater e quanto acrescentar.
- *
- * E um objeto imutavel - uma vez criado nao muda, o que evita que uma parte
- * do codigo altere o valor calculado por outra.
- */
 public record Encargos(BigDecimal desconto, BigDecimal acrescimo) {
 
     public static final Encargos NENHUM = new Encargos(BigDecimal.ZERO, BigDecimal.ZERO);
@@ -26,7 +20,6 @@ public record Encargos(BigDecimal desconto, BigDecimal acrescimo) {
                 this.acrescimo.add(outro.acrescimo));
     }
 
-    /** Valor final a pagar/receber: valor do titulo - desconto + acrescimo. */
     public BigDecimal aplicarSobre(BigDecimal valorBase) {
         return valorBase.subtract(desconto).add(acrescimo);
     }

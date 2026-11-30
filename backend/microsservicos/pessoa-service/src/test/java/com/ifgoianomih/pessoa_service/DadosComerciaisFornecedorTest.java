@@ -21,16 +21,6 @@ import org.springframework.web.context.WebApplicationContext;
 
 import tools.jackson.databind.ObjectMapper;
 
-/**
- * Portado do monolito sem alterar cenarios nem asserts.
- *
- * Cenario:
- * Os quatro campos que o Fornecedor.db do livro tem e o Cliente.db nao
- * (cap. 5, p. 72): Pagamento, Desconto, Entrega e Vendedor.
- *
- * Como cliente e fornecedor foram unificados em Pessoa, eles sao
- * anulaveis e so se aplicam a quem tem o papel FORNECEDOR.
- */
 @SpringBootTest
 @Transactional
 @DisplayName("Dados comerciais do fornecedor")
@@ -69,7 +59,6 @@ class DadosComerciaisFornecedorTest {
 
         Long id = json.readTree(resposta).get("id").asLong();
 
-        // E persistem de verdade, nao so no retorno da criacao
         mvc.perform(get("/api/pessoas/{id}", id))
                 .andExpect(jsonPath("$.prazoEntregaDias", is(15)))
                 .andExpect(jsonPath("$.vendedor", is("Wilson Souza")));

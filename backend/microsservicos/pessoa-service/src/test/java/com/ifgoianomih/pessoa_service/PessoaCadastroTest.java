@@ -24,18 +24,6 @@ import org.springframework.web.context.WebApplicationContext;
 
 import tools.jackson.databind.ObjectMapper;
 
-/**
- * Cenario: cadastro, consulta e exclusao logica de pessoas no
- * pessoa-service, incluindo os erros que a API deve devolver.
- *
- * Os casos de cadastro de fornecedor, documento duplicado e RN13 vieram do
- * ContaPagarIntegracaoTest do monolito; no microsservico eles pertencem a
- * este servico, que e o dono do cadastro de pessoas.
- *
- * Tambem confere o contrato lido pelo conta-pagar-service (id, nome,
- * documento, ativo e papeis como lista de codigos): se este formato mudar,
- * o Feign do outro lado deixa de entender a resposta.
- */
 @SpringBootTest
 @Transactional
 @DisplayName("Cadastro de pessoas")

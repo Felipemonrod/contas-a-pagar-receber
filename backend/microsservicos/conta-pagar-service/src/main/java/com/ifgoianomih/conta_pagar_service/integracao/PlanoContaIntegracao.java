@@ -14,10 +14,6 @@ import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
 
-/**
- * Consulta ao plano-conta-service protegida contra falhas.
- * Mesmo comportamento da PessoaIntegracao.
- */
 @Service
 public class PlanoContaIntegracao {
 

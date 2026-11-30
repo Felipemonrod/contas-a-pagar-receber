@@ -1,17 +1,3 @@
-/**
- * Tela de Bancos, Agencias e Contas Correntes (livro, cap. 9).
- *
- * Nao sao tres telas: e uma cadeia de tres niveis, e GET /api/bancos ja
- * devolve tudo aninhado, entao uma requisicao desenha a arvore inteira.
- *
- * Cada nivel tem sua inclusao, porque cada um e um endpoint proprio e
- * precisa saber a que pai pertence — e o pai e justamente o no onde o
- * usuario clicou na arvore.
- *
- * Desativar conta corrente nao exclui: cheques ja cadastrados dependem
- * dela continuar existindo.
- */
-
 import { useState } from 'react';
 import { Button, Modal } from '../components';
 import { screens, displayValue } from '../data';
@@ -32,7 +18,6 @@ import { errosDeFormato, formatar, regraDo } from '../ui/regras-dos-campos';
 import type { AgenciaApi, BancoApi, ContaCorrenteApi } from '../api/tipos';
 import { Carregando, Erro, Vazio } from '../ui/estados';
 
-/** Qual janela esta aberta, e a que no da arvore ela pertence. */
 type Janela =
   | { tipo: 'banco'; editando?: BancoApi }
   | { tipo: 'agencia'; banco: BancoApi; editando?: AgenciaApi }
@@ -42,7 +27,6 @@ type Janela =
   | { tipo: 'excluirAgencia'; agencia: AgenciaApi }
   | null;
 
-/** Quantos pixels cada nivel recua. */
 const RECUO_POR_NIVEL = 22;
 
 export function BancosScreen({ onAviso }: { onAviso: (mensagem: string) => void }) {
@@ -57,10 +41,6 @@ export function BancosScreen({ onAviso }: { onAviso: (mensagem: string) => void 
   const recurso = useRecurso(() => listarBancos(), 'bancos');
   const bancos = recurso.dados ?? [];
 
-  /**
-   * Abre uma janela. Em inclusão vem vazia; em edição vem com o que já
-   * está gravado, para o usuário corrigir em vez de redigitar.
-   */
   function abrir(nova: NonNullable<Janela>, iniciais: Record<string, string> = {}) {
     setCampos(iniciais);
     setErro('');
@@ -73,11 +53,9 @@ export function BancosScreen({ onAviso }: { onAviso: (mensagem: string) => void 
   };
 
   const campo = (nome: string) => (campos[nome] ?? '').trim();
-  /** Grava o nível correspondente à janela aberta, incluindo ou alterando. */
   async function gravar() {
     if (!janela) return;
 
-    // Mesmo formato dos outros formulários (ex.: telefone com DDD).
     const porRotulo = Object.fromEntries(
       camposDaJanela(janela).map(({ nome, rotulo }) => [rotulo, campos[nome] ?? '']),
     );
@@ -125,12 +103,6 @@ export function BancosScreen({ onAviso }: { onAviso: (mensagem: string) => void 
     }
   }
 
-  /**
-   * Exclui um banco ou uma agência.
-   *
-   * A API recusa quando o nó tem filhos — banco com agência, agência com
-   * conta — e explica o motivo, que mostramos como veio.
-   */
   async function excluirNo(janela: { tipo: 'excluirBanco'; banco: BancoApi } | { tipo: 'excluirAgencia'; agencia: AgenciaApi }) {
     setSalvando(true);
     try {
@@ -166,7 +138,6 @@ export function BancosScreen({ onAviso }: { onAviso: (mensagem: string) => void 
     }
   }
 
-  /** Recolhe ou abre um nó da árvore. */
   function alternar(chave: string) {
     setFechados(anteriores =>
       anteriores.includes(chave)
@@ -175,7 +146,6 @@ export function BancosScreen({ onAviso }: { onAviso: (mensagem: string) => void 
     );
   }
 
-  /** Desenha uma conta corrente: o nível mais fundo da cadeia. */
   function desenharConta(conta: ContaCorrenteApi) {
     return (
       <li key={`conta-${conta.id}`}>
@@ -193,7 +163,6 @@ export function BancosScreen({ onAviso }: { onAviso: (mensagem: string) => void 
     );
   }
 
-  /** Desenha uma agência e, abaixo, as suas contas. */
   function desenharAgencia(agencia: AgenciaApi) {
     const chave = `agencia-${agencia.id}`;
     const aberta = !fechados.includes(chave);
@@ -247,7 +216,6 @@ export function BancosScreen({ onAviso }: { onAviso: (mensagem: string) => void 
     );
   }
 
-  /** Desenha um banco e, abaixo, as suas agências. */
   function desenharBanco(banco: BancoApi) {
     const chave = `banco-${banco.id}`;
     const aberto = !fechados.includes(chave);
@@ -306,7 +274,6 @@ export function BancosScreen({ onAviso }: { onAviso: (mensagem: string) => void 
     );
   }
 
-  /** Os campos de cada janela, que mudam conforme o nível. */
   function camposDaJanela(atual: NonNullable<Janela>) {
     if (atual.tipo === 'banco') {
       return [
@@ -328,7 +295,6 @@ export function BancosScreen({ onAviso }: { onAviso: (mensagem: string) => void 
     ];
   }
 
-  /** Título da janela, dizendo a que nó o novo registro vai pertencer. */
   function tituloDaJanela(atual: NonNullable<Janela>) {
     if (atual.tipo === 'banco') return atual.editando ? 'Editar Banco' : 'Novo Banco';
     if (atual.tipo === 'agencia') {
@@ -412,7 +378,6 @@ export function BancosScreen({ onAviso }: { onAviso: (mensagem: string) => void 
           onClose={() => setJanela(null)}
         >
           <div className="form-body">
-            {/* A API recusa excluir nó com filhos e explica o motivo. */}
             <p>
               {janela.tipo === 'excluirBanco'
                 ? 'Confirma a exclusão deste banco? Só é possível se ele não tiver agências.'
@@ -437,7 +402,6 @@ export function BancosScreen({ onAviso }: { onAviso: (mensagem: string) => void 
       {janela?.tipo === 'desativar' && (
         <Modal title="Desativar Conta Corrente" compact onClose={() => setJanela(null)}>
           <div className="form-body">
-            {/* Desativar não exclui: cheques já cadastrados dependem dela. */}
             <p>
               Confirma desativar esta conta? Ela não é excluída, porque cheques já cadastrados
               dependem dela.

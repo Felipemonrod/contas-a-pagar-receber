@@ -8,11 +8,6 @@ import type { PessoaNova } from './api/tipos';
 HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
 HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
 
-/**
- * O jsdom nao tem canvas, que o ECharts usa para medir a largura dos textos
- * dos graficos. Uma estimativa simples basta: o teste confere o que e
- * desenhado, nao a posicao exata de cada rotulo.
- */
 setPlatformAPI({
   measureText: (texto = '', fonte = '') => {
     const tamanho = Number(/(\d+)px/.exec(fonte)?.[1] ?? 12);
@@ -20,11 +15,6 @@ setPlatformAPI({
   },
 });
 
-/**
- * Clientes que a API falsa ja tem no comeco de cada teste.
- * Sao os mesmos exemplos do Figma que antes vinham do localStorage, agora no
- * formato da API, para que os testes das telas integradas tenham o que listar.
- */
 export const CLIENTES_DE_EXEMPLO: PessoaNova[] = [
   {
     nome: 'Editora Érica Ltda.',
@@ -55,10 +45,6 @@ export const CLIENTES_DE_EXEMPLO: PessoaNova[] = [
   },
 ];
 
-/**
- * Fornecedores de exemplo. A tela de Pagamentos precisa deles para preencher
- * o campo de escolha do fornecedor e para trocar o nome pelo `pessoaId`.
- */
 export const FORNECEDORES_DE_EXEMPLO: PessoaNova[] = [
   {
     nome: "Fornecedor Brasil S/A",
@@ -78,10 +64,6 @@ export const FORNECEDORES_DE_EXEMPLO: PessoaNova[] = [
   },
 ];
 
-/**
- * Todas as pessoas de exemplo, na ordem em que recebem id: os tres clientes
- * (1, 2, 3) e depois os dois fornecedores (4, 5).
- */
 export const PESSOAS_DE_EXEMPLO: PessoaNova[] = [
   ...CLIENTES_DE_EXEMPLO,
   ...FORNECEDORES_DE_EXEMPLO,
@@ -90,7 +72,6 @@ export const PESSOAS_DE_EXEMPLO: PessoaNova[] = [
 beforeEach(() => {
   localStorage.clear();
   window.location.hash = '#/clientes';
-  // As telas integradas falam com esta API em memoria, sem back-end no teste.
   instalarApiFalsa(PESSOAS_DE_EXEMPLO);
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });

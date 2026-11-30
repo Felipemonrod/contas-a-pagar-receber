@@ -35,10 +35,6 @@ public class PessoaService {
         this.mapper = mapper;
     }
 
-    /**
-     * Os dois filtros se combinam. Antes um excluia o outro, e buscar por
-     * nome na tela de clientes acabava listando fornecedores.
-     */
     public List<PessoaResponse> listar(String nome, String papel) {
         boolean temNome = nome != null && !nome.isBlank();
         boolean temPapel = papel != null && !papel.isBlank();
@@ -60,7 +56,6 @@ public class PessoaService {
         return mapper.paraResposta(carregar(id));
     }
 
-    /** Uso interno: entidade gerenciada, so dentro de transacao. */
     private Pessoa carregar(Long id) {
         return pessoaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Pessoa", id));
@@ -94,7 +89,6 @@ public class PessoaService {
         return mapper.paraResposta(pessoaRepository.save(pessoa));
     }
 
-    /** Exclusao logica: o historico de titulos depende da pessoa existir. */
     @Transactional
     public PessoaResponse inativar(Long id) {
         Pessoa pessoa = carregar(id);
@@ -145,7 +139,6 @@ public class PessoaService {
         }
     }
 
-    /** Evita duplicar cidade: reaproveita a existente ou cria uma nova. */
     private Cidade obterOuCriarCidade(String nome, String uf) {
         return cidadeRepository.findByNomeIgnoreCaseAndUf(nome, uf.toUpperCase())
                 .orElseGet(() -> {

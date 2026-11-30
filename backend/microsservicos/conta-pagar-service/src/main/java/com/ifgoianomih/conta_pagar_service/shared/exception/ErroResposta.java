@@ -3,7 +3,6 @@ package com.ifgoianomih.conta_pagar_service.shared.exception;
 import java.time.OffsetDateTime;
 import java.util.List;
 
-/** Corpo padrao de erro da API. */
 public record ErroResposta(
         OffsetDateTime timestamp,
         int status,

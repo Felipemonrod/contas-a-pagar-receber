@@ -21,16 +21,6 @@ import org.springframework.web.context.WebApplicationContext;
 
 import tools.jackson.databind.ObjectMapper;
 
-/**
- * Alteracao de titulo. Os casos aqui vieram de defeitos relatados pelo
- * front-end ao integrar, e existem para que nao voltem:
- *
- *  - reenviar o mesmo rateio num PUT estourava 409, porque o Hibernate
- *    emitia o INSERT antes do DELETE e colidia com a restricao de
- *    unicidade (conta, categoria);
- *  - numeroTitulo e pessoaId chegavam no corpo e eram ignorados em
- *    silencio, com a API respondendo 200 como se tivesse gravado.
- */
 @SpringBootTest
 @Transactional
 @DisplayName("Alteracao de titulo")

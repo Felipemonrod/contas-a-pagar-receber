@@ -15,12 +15,6 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-/**
- * Banco. Equivale a Banco.db do livro (cap. 5, p. 79), que tinha apenas
- * codigo e nome.
- *
- * Primeiro nivel da cadeia banco -> agencia -> conta corrente.
- */
 @Entity
 @Table(name = "banco")
 @Getter
@@ -31,7 +25,6 @@ public class Banco {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Codigo de compensacao: 001, 237, 341... */
     @Column(nullable = false, unique = true, length = 4)
     private String codigo;
 

@@ -19,17 +19,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-/**
- * Teste de integracao do plano-conta-service: sobe o contexto inteiro e
- * exercita a API contra um H2 em memoria, passando por controller,
- * service, repositorio e JPA.
- *
- * Os testes nao dependem de ordem: os que gravam usam codigos novos e os
- * que testam regras falham antes de alterar o banco.
- *
- * Carga (data.sql): 1 ATIVO, 2 PASSIVO, 3 = "11", 4 = "21" (consolidadas);
- * 5 = "11.01" Caixa, 8 = "21.01" Fornecedores (analiticas).
- */
 @SpringBootTest
 @DisplayName("Integracao - plano de contas e lancamentos")
 class PlanoContaServiceIntegracaoTest {
@@ -45,9 +34,7 @@ class PlanoContaServiceIntegracaoTest {
         return mvc;
     }
 
-    // ------------------------------------------------------------ plano de contas
-
-    @Test
+@Test
     @DisplayName("Lista a arvore a partir das contas de primeiro nivel")
     void listaArvore() throws Exception {
         mvc().perform(get("/api/plano-contas"))
@@ -114,9 +101,7 @@ class PlanoContaServiceIntegracaoTest {
                 .andExpect(jsonPath("$.mensagem", containsString("subconta")));
     }
 
-    // ------------------------------------------------------------ lancamentos
-
-    @Test
+@Test
     @DisplayName("Lanca partida dobrada entre duas contas analiticas")
     void lancamentoValido() throws Exception {
         mvc().perform(post("/api/lancamentos")

@@ -42,12 +42,6 @@ public class PessoaController {
         return service.buscar(id);
     }
 
-    /**
-     * RateLimiter (Aula 14): limita quantos cadastros entram por ciclo de
-     * tempo, para impedir a insercao em massa de dados. Quando o limite
-     * estoura, o Resilience4j lanca RequestNotPermitted, que o
-     * ApiExceptionHandler traduz para HTTP 429.
-     */
     @PostMapping
     @RateLimiter(name = "cadastro")
     public ResponseEntity<PessoaResponse> cadastrar(@RequestBody @Valid PessoaRequest req) {

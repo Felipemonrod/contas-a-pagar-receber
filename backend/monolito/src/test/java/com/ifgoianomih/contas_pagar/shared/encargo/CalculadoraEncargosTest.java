@@ -9,11 +9,6 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/**
- * O contexto do padrao Strategy: soma o resultado de todas as politicas
- * registradas. Em producao quem monta a lista e o Spring; aqui a lista e
- * montada a mao, que e justamente o que torna o comportamento testavel.
- */
 @DisplayName("Calculadora de encargos (contexto do Strategy)")
 class CalculadoraEncargosTest {
 
@@ -72,8 +67,6 @@ class CalculadoraEncargosTest {
     @Test
     @DisplayName("uma politica nova entra na soma sem alterar as existentes")
     void politicaNovaSomaSemQuebrarAsOutras() {
-        // Este teste existe para provar o beneficio do Strategy: uma regra nova
-        // e uma classe nova, e nada do que ja existe precisa mudar.
         PoliticaEncargo taxaFixa = (t, data) -> Encargos.acrescimo(new BigDecimal("7.00"));
 
         CalculadoraEncargos comTaxa = new CalculadoraEncargos(

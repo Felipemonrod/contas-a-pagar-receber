@@ -9,10 +9,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/**
- * RN05 — o desconto so vale enquanto estiver dentro da validade.
- * Livro, cap. 3, p. 60.
- */
 @DisplayName("Desconto por pontualidade (RN05)")
 class DescontoPorPontualidadeTest {
 

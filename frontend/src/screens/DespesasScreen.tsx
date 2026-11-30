@@ -1,11 +1,3 @@
-/**
- * Tela de Despesas, ligada a /api/despesas.
- *
- * Uma despesa é a previsão de um gasto fixo. Além de incluir, editar e
- * excluir, esta tela faz a conversão que dá sentido ao cadastro: quando a
- * fatura chega, "Gerar Título" transforma a previsão num título a pagar.
- */
-
 import { useState } from 'react';
 import { Button, DataTable, Modal } from '../components';
 import { RecordForm, type ListasDeEscolha } from '../RecordForm';
@@ -50,20 +42,16 @@ export function DespesasScreen({
   const [erroDoFormulario, setErroDoFormulario] = useState<unknown>('');
 
   const recurso = useRecurso(() => listarDespesas(), 'despesas');
-  // Só contas analíticas aceitam lançamento (regra RN01), então são essas
-  // que o campo de categoria oferece.
   const categorias = useRecurso(() => listarAnaliticas(), 'plano-contas:analiticas');
   const fornecedores = useRecurso(() => listarPessoas('FORNECEDOR'), 'pessoas:FORNECEDOR');
 
   const despesas = recurso.dados ?? [];
   const linhas = despesas.map(despesaParaRegistro);
 
-  /** Só categorias analíticas: conta consolidada não aceita lançamento. */
   const listas: ListasDeEscolha = {
     'Lançamento': (categorias.dados ?? []).map(rotuloDaCategoria),
   };
 
-  /** Devolve a despesa selecionada, avisando quando não há nenhuma. */
   function despesaSelecionada(): DespesaApi | undefined {
     const despesa = despesas.find(item => String(item.id) === selecionada);
     if (!despesa) onAviso('Selecione uma despesa primeiro.');
@@ -101,7 +89,6 @@ export function DespesasScreen({
     setJanela({ tipo: 'incluir' });
   }
 
-  /** Grava a despesa na API. */
   async function gravar(valores: Record<string, string>) {
     if (!janela || (janela.tipo !== 'incluir' && janela.tipo !== 'editar')) return;
     const editando = janela.tipo === 'editar' ? janela.despesa : undefined;
@@ -134,7 +121,6 @@ export function DespesasScreen({
     }
   }
 
-  /** Exclui a despesa confirmada na janela. */
   async function excluir(despesa: DespesaApi) {
     setSalvando(true);
     try {
@@ -195,8 +181,6 @@ export function DespesasScreen({
         />
       )}
 
-      {/* Sem os fornecedores, "Gerar Título" abriria com a lista vazia e
-          sem explicação, porque o campo é obrigatório. */}
       {fornecedores.erro && (
         <Erro
           mensagem={`Não foi possível carregar os fornecedores: ${fornecedores.erro}`}

@@ -18,13 +18,6 @@ import com.ifgoianomih.contas_pagar.planoconta.PlanoContaRepository;
 import com.ifgoianomih.contas_pagar.shared.exception.NegocioException;
 import com.ifgoianomih.contas_pagar.shared.exception.RecursoNaoEncontradoException;
 
-/**
- * Despesas previstas (livro, cap. 3 p. 51 e 54-55).
- *
- * RN03: a despesa e cadastrada antes, com valor previsto e previsao de
- * pagamento. Quando a fatura chega, ela vira um titulo a pagar com o valor
- * e o vencimento reais - que raramente batem com a previsao.
- */
 @Service
 @Transactional(readOnly = true)
 public class DespesaService {
@@ -43,11 +36,7 @@ public class DespesaService {
         this.contaPagarService = contaPagarService;
     }
 
-    // ------------------------------------------------------------------
-    // Consultas
-    // ------------------------------------------------------------------
-
-    public List<DespesaResponse> listar(Boolean somentePrevistas, LocalDate de, LocalDate ate) {
+public List<DespesaResponse> listar(Boolean somentePrevistas, LocalDate de, LocalDate ate) {
         List<Despesa> despesas;
 
         if (Boolean.TRUE.equals(somentePrevistas)) {
@@ -69,11 +58,7 @@ public class DespesaService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Despesa", id));
     }
 
-    // ------------------------------------------------------------------
-    // Manutencao da previsao
-    // ------------------------------------------------------------------
-
-    @Transactional
+@Transactional
     public DespesaResponse cadastrar(DespesaRequest req) {
         Despesa despesa = new Despesa();
         preencher(despesa, req);
@@ -111,7 +96,6 @@ public class DespesaService {
         PlanoConta categoria = planoContaRepository.findById(req.planoContaId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria", req.planoContaId()));
 
-        // RN01: conta consolidada nao recebe lancamento.
         if (!categoria.aceitaLancamento()) {
             throw new NegocioException(
                     "A categoria '%s' e consolidada e nao aceita lancamento.".formatted(categoria.getDescricao()));
@@ -123,18 +107,7 @@ public class DespesaService {
         despesa.setPrevisaoPagamento(req.previsaoPagamento());
     }
 
-    // ------------------------------------------------------------------
-    // RN03: a previsao vira titulo
-    // ------------------------------------------------------------------
-
-    /**
-     * Gera o titulo a pagar correspondente a esta despesa, com o valor e o
-     * vencimento reais da fatura.
-     *
-     * O rateio vai integralmente para a categoria da despesa - e ela que
-     * define onde o gasto entra no plano de contas.
-     */
-    @Transactional
+@Transactional
     public DespesaResponse gerarTitulo(Long id, GerarTituloRequest req) {
         Despesa despesa = carregar(id);
 
@@ -151,14 +124,12 @@ public class DespesaService {
                 req.valor(),
                 req.emissao(),
                 req.vencimento(),
-                null,   // desconto e negociado no titulo, nao na previsao
+                null,
                 null,
                 null,
                 "Gerado a partir da despesa: " + despesa.getDescricao(),
                 List.of(new RateioRequest(despesa.getPlanoConta().getId(), req.valor())));
 
-        // Reusa a regra de lancamento inteira, inclusive a RN04 (a pessoa
-        // precisa estar cadastrada como fornecedor).
         ContaPagar titulo = contaPagarService.lancarTitulo(pedido);
         despesa.setContaPagar(titulo);
 

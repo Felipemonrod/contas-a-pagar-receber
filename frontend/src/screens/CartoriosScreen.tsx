@@ -1,11 +1,3 @@
-/**
- * Tela de Cartorios, ligada a /api/cartorios (livro, cap. 10).
- *
- * Cadastro simples. A unica regra que a tela precisa conhecer e a da
- * exclusao: cartorio com remessa nao pode ser apagado, e a API recusa com
- * mensagem propria, que mostramos como veio.
- */
-
 import { useState } from 'react';
 import { Button, DataTable, Modal } from '../components';
 import { RecordForm } from '../RecordForm';
@@ -27,7 +19,6 @@ type Janela =
   | { tipo: 'excluir'; cartorio: CartorioApi }
   | null;
 
-/** Converte o cartorio da API na linha da tela. */
 function cartorioParaRegistro(cartorio: CartorioApi): RecordData {
   return {
     id: String(cartorio.id),
@@ -37,7 +28,6 @@ function cartorioParaRegistro(cartorio: CartorioApi): RecordData {
   };
 }
 
-/** Converte o formulario no corpo que a API espera. */
 function registroParaCartorio(valores: Record<string, string>) {
   const campo = (nome: string): string => (valores[nome] ?? '').trim();
   return {
@@ -118,7 +108,6 @@ export function CartoriosScreen({ onAviso }: { onAviso: (mensagem: string) => vo
       onAviso('Cartório excluído.');
       recurso.recarregar();
     } catch (problema: unknown) {
-      // Cartorio com remessa nao pode ser apagado: a API explica o porque.
       setJanela(null);
       onAviso(mensagemDoErro(problema));
     } finally {

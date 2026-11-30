@@ -10,10 +10,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/**
- * Traducao central de excecoes para respostas HTTP.
- * Atende ao item "tratamento adequado de erros" do enunciado.
- */
 @RestControllerAdvice
 public class ApiExceptionHandler {
 

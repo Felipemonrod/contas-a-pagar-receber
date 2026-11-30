@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/** DTOs de cartorio e remessa para protesto. */
 public final class CartorioDtos {
 
     private CartorioDtos() {}
@@ -28,7 +27,6 @@ public final class CartorioDtos {
             @NotNull(message = "O titulo e obrigatorio")
             Long contaReceberId,
 
-            /** Quando omitida, usa a data de hoje. */
             LocalDate dataRemessa,
 
             @Size(max = 255) String observacao) {

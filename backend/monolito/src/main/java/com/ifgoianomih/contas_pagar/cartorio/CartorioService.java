@@ -18,9 +18,6 @@ import com.ifgoianomih.contas_pagar.dominio.Situacoes;
 import com.ifgoianomih.contas_pagar.shared.exception.NegocioException;
 import com.ifgoianomih.contas_pagar.shared.exception.RecursoNaoEncontradoException;
 
-/**
- * Cartorios e remessa de titulos para protesto (livro, cap. 10 e 17).
- */
 @Service
 @Transactional(readOnly = true)
 public class CartorioService {
@@ -37,9 +34,7 @@ public class CartorioService {
         this.contaReceberRepository = contaReceberRepository;
     }
 
-    // --------------------------------------------------------- cartorio
-
-    public List<CartorioResponse> listar() {
+public List<CartorioResponse> listar() {
         return cartorioRepository.findAllByOrderByNome().stream().map(this::paraResposta).toList();
     }
 
@@ -90,9 +85,7 @@ public class CartorioService {
         cartorio.setTelefone(req.telefone());
     }
 
-    // ---------------------------------------------------------- remessa
-
-    public List<RemessaResponse> listarRemessas(Long cartorioId, Boolean emAberto) {
+public List<RemessaResponse> listarRemessas(Long cartorioId, Boolean emAberto) {
         List<RemessaCartorio> remessas;
         if (Boolean.TRUE.equals(emAberto)) {
             remessas = remessaRepository.findByDataBaixaIsNullOrderByDataRemessa();
@@ -108,10 +101,6 @@ public class CartorioService {
         return paraResposta(carregarRemessa(id));
     }
 
-    /**
-     * RN16: so vai a protesto titulo vencido e ainda nao recebido.
-     * Enviar um titulo ja quitado ou ainda a vencer nao faz sentido.
-     */
     @Transactional
     public RemessaResponse enviarParaProtesto(RemessaRequest req) {
         Cartorio cartorio = carregar(req.cartorioId());
@@ -149,7 +138,6 @@ public class CartorioService {
         return paraResposta(remessaRepository.save(remessa));
     }
 
-    /** Registra a confirmacao do protesto pelo cartorio. */
     @Transactional
     public RemessaResponse registrarProtesto(Long id, ProtestoRequest req) {
         RemessaCartorio remessa = carregarRemessa(id);
@@ -169,7 +157,6 @@ public class CartorioService {
         return paraResposta(remessaRepository.save(remessa));
     }
 
-    /** Baixa do protesto, normalmente apos o titulo ser pago. */
     @Transactional
     public RemessaResponse registrarBaixa(Long id, BaixaRequest req) {
         RemessaCartorio remessa = carregarRemessa(id);
@@ -188,9 +175,7 @@ public class CartorioService {
         return paraResposta(remessaRepository.save(remessa));
     }
 
-    // ------------------------------------------------------------ apoio
-
-    private Cartorio carregar(Long id) {
+private Cartorio carregar(Long id) {
         return cartorioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Cartorio", id));
     }

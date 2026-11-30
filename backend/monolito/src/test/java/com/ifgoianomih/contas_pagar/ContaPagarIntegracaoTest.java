@@ -26,14 +26,6 @@ import org.springframework.web.context.WebApplicationContext;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/**
- * Teste de integracao: sobe o contexto inteiro e exercita a API de ponta a
- * ponta contra um banco H2 real, passando por controller, service,
- * repositorio e JPA.
- *
- * Os metodos rodam em ordem porque simulam um fluxo: cadastrar fornecedor,
- * lancar titulo, quitar. Cada passo depende do anterior.
- */
 @SpringBootTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @DisplayName("Integracao — fluxo completo de contas a pagar")
@@ -59,15 +51,7 @@ class ContaPagarIntegracaoTest {
         return json.readTree(corpo).get("id").asLong();
     }
 
-
-    /**
-     * Compara um valor monetario do JSON.
-     *
-     * Nao da para usar matchers numericos direto: o Jackson serializa 0 como
-     * Integer e 950.00 como Double, e o matcher quebra com ClassCastException
-     * conforme o valor. Comparar como BigDecimal resolve nos dois casos.
-     */
-    private void assertValor(String corpoJson, String campo, String esperado) {
+private void assertValor(String corpoJson, String campo, String esperado) {
         JsonNode no = json.readTree(corpoJson);
         for (String parte : campo.split("[.]")) {
             no = no.get(parte);
@@ -77,9 +61,7 @@ class ContaPagarIntegracaoTest {
                 .isEqualByComparingTo(esperado);
     }
 
-    // ------------------------------------------------------------ cadastros
-
-    @Test
+@Test
     @Order(1)
     @DisplayName("cadastra fornecedor com telefones e endereco")
     void cadastrarFornecedor() throws Exception {
@@ -150,9 +132,7 @@ class ContaPagarIntegracaoTest {
                 .andExpect(jsonPath("$[0].subcontas[0].codigo", is("11")));
     }
 
-    // ------------------------------------------------------------ validacoes
-
-    @Test
+@Test
     @Order(5)
     @DisplayName("campos obrigatorios ausentes resultam em 400 com a lista de campos")
     void camposObrigatorios() throws Exception {
@@ -210,9 +190,7 @@ class ContaPagarIntegracaoTest {
                 .andExpect(jsonPath("$.mensagem", containsString("difere do valor")));
     }
 
-    // ------------------------------------------------- lancamento e quitacao
-
-    @Test
+@Test
     @Order(10)
     @DisplayName("lanca titulo de R$ 1.000,00 rateado em duas categorias")
     void lancarTitulo() throws Exception {
@@ -239,7 +217,6 @@ class ContaPagarIntegracaoTest {
     @Order(11)
     @DisplayName("RN05 — simulacao reflete desconto, nada ou juros conforme a data")
     void rn05SimulacaoNasTresFaixas() throws Exception {
-        // dentro da validade do desconto
         String dentro = mvc().perform(get("/api/contas-pagar/{id}/simulacao", tituloId)
                         .param("data", "2026-10-03"))
                 .andExpect(status().isOk())
@@ -247,7 +224,6 @@ class ContaPagarIntegracaoTest {
         assertValor(dentro, "descontoAplicado", "50.00");
         assertValor(dentro, "valorDevido", "950.00");
 
-        // depois da validade, antes do vencimento
         String meio = mvc().perform(get("/api/contas-pagar/{id}/simulacao", tituloId)
                         .param("data", "2026-10-08"))
                 .andReturn().getResponse().getContentAsString();
@@ -255,7 +231,6 @@ class ContaPagarIntegracaoTest {
         assertValor(meio, "acrescimoAplicado", "0");
         assertValor(meio, "valorDevido", "1000.00");
 
-        // 15 dias de atraso x 2,00
         String atrasado = mvc().perform(get("/api/contas-pagar/{id}/simulacao", tituloId)
                         .param("data", "2026-10-25"))
                 .andReturn().getResponse().getContentAsString();
@@ -349,9 +324,7 @@ class ContaPagarIntegracaoTest {
                 .andExpect(jsonPath("$.pagamentos", hasSize(2)));
     }
 
-    // ------------------------------------------------------------- consultas
-
-    @Test
+@Test
     @Order(17)
     @DisplayName("consulta por periodo e situacao devolve apenas o que casa")
     void consultaComFiltros() throws Exception {

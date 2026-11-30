@@ -1,10 +1,3 @@
-/**
- * Testes do adapter de Despesa.
- *
- * A troca principal e o campo "Lancamento": era um numero solto no livro e
- * na API e a categoria do plano de contas (`planoContaId`).
- */
-
 import { describe, expect, it } from 'vitest';
 import {
   acharCategoriaPorRotulo,
@@ -14,7 +7,6 @@ import {
 } from './despesas';
 import type { DespesaApi, PlanoContaItemApi } from '../api/tipos';
 
-/** Despesa ainda prevista, como a API devolve. */
 const prevista: DespesaApi = {
   id: 1,
   planoContaId: 10,
@@ -28,7 +20,6 @@ const prevista: DespesaApi = {
   numeroTitulo: null,
 };
 
-/** As mesmas categorias analiticas que /plano-contas/analiticas devolve. */
 const categorias: PlanoContaItemApi[] = [
   { id: 10, codigo: '21.03', descricao: 'Energia Eletrica', consolidada: false },
   { id: 11, codigo: '21.04', descricao: 'Agua', consolidada: false },
@@ -36,7 +27,6 @@ const categorias: PlanoContaItemApi[] = [
 
 describe('rotulo da categoria', () => {
   it('usa o mesmo formato que a API devolve em `categoria`', () => {
-    // Precisa bater, senao a categoria escolhida nao e reencontrada na lista.
     expect(rotuloDaCategoria(categorias[0])).toBe(prevista.categoria);
   });
 

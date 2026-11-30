@@ -22,7 +22,6 @@ import com.ifgoianomih.plano_conta_service.lancamento.LancamentoDtos.LancamentoR
 
 import jakarta.validation.Valid;
 
-/** Lancamento contabil por partida dobrada (livro, cap. 12). */
 @RestController
 @RequestMapping("/api/lancamentos")
 public class LancamentoController {
@@ -51,10 +50,6 @@ public class LancamentoController {
         return service.buscar(id);
     }
 
-    /**
-     * RateLimiter (Aula 14): limita quantos lancamentos entram por ciclo
-     * de tempo, impedindo a insercao em massa. Acima do limite: 429.
-     */
     @PostMapping
     @RateLimiter(name = "insercao")
     public ResponseEntity<LancamentoResponse> lancar(@RequestBody @Valid LancamentoRequest req) {
@@ -62,7 +57,6 @@ public class LancamentoController {
         return ResponseEntity.created(URI.create("/api/lancamentos/" + criado.id())).body(criado);
     }
 
-    /** Lancamento contabil nao se apaga: estorna-se. */
     @DeleteMapping("/{id}")
     public LancamentoResponse estornar(@PathVariable Long id) {
         return service.estornar(id);

@@ -3,12 +3,6 @@ package com.ifgoianomih.contas_pagar.shared.encargo;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/**
- * Titulo de mentira para os testes das politicas de encargo.
- *
- * Usar esta classe em vez de ContaPagar mantem o teste focado: o calculo de
- * desconto e juros nao depende de JPA, de banco nem do resto da entidade.
- */
 class TituloFalso implements TituloQuitavel {
 
     private BigDecimal valor = new BigDecimal("1000.00");

@@ -5,7 +5,6 @@ import java.math.BigDecimal;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 
-/** Uma linha do rateio: quanto do titulo cai em qual categoria. */
 public record RateioRequest(
 
         @NotNull(message = "A categoria e obrigatoria")

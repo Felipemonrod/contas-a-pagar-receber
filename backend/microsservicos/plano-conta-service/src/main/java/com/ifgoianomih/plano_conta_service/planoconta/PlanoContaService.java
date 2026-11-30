@@ -11,12 +11,6 @@ import com.ifgoianomih.plano_conta_service.planoconta.PlanoContaDtos.PlanoContaR
 import com.ifgoianomih.plano_conta_service.shared.exception.NegocioException;
 import com.ifgoianomih.plano_conta_service.shared.exception.RecursoNaoEncontradoException;
 
-/**
- * Manutencao do plano de contas (livro, cap. 3 p. 48-49 e cap. 11).
- *
- * O plano e uma arvore: cada conta pode ter uma conta superior. Contas
- * consolidadas agrupam outras e nao recebem lancamento (RN01).
- */
 @Service
 @Transactional(readOnly = true)
 public class PlanoContaService {
@@ -27,21 +21,12 @@ public class PlanoContaService {
         this.repository = repository;
     }
 
-    // ------------------------------------------------------------------
-    // Consultas
-    // ------------------------------------------------------------------
-
-    /** Arvore completa, a partir das contas de primeiro nivel. */
-    public List<PlanoContaResponse> listarArvore() {
+public List<PlanoContaResponse> listarArvore() {
         return repository.findBySuperiorIsNullOrderByCodigo().stream()
                 .map(this::montarComSubcontas)
                 .toList();
     }
 
-    /**
-     * Apenas as contas que aceitam lancamento. E a lista que a tela de
-     * titulo usa para escolher a categoria.
-     */
     public List<PlanoContaItemResponse> listarAnaliticas() {
         return repository.findByConsolidadaFalseOrderByCodigo().stream()
                 .map(c -> new PlanoContaItemResponse(c.getId(), c.getCodigo(), c.getDescricao(), c.getConsolidada()))
@@ -57,7 +42,6 @@ public class PlanoContaService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Conta do plano de contas", id));
     }
 
-    /** Percorre a arvore montando o DTO. Roda dentro da transacao. */
     private PlanoContaResponse montarComSubcontas(PlanoConta conta) {
         List<PlanoContaResponse> filhas = conta.getSubcontas().stream()
                 .sorted((a, b) -> a.getCodigo().compareTo(b.getCodigo()))
@@ -73,11 +57,7 @@ public class PlanoContaService {
                 filhas);
     }
 
-    // ------------------------------------------------------------------
-    // Manutencao
-    // ------------------------------------------------------------------
-
-    @Transactional
+@Transactional
     public PlanoContaResponse criar(PlanoContaRequest req) {
         if (repository.existsByCodigo(req.codigo())) {
             throw new NegocioException("Ja existe uma conta com o codigo " + req.codigo() + ".");
@@ -130,25 +110,10 @@ public class PlanoContaService {
                             .formatted(conta.getDescricao(), conta.getSubcontas().size()));
         }
 
-        // Conta usada em lancamento contabil: a FK do lancamento (mesmo
-        // banco) impede a exclusao; o ApiExceptionHandler traduz para 409.
-        //
-        // LIMITACAO ASSUMIDA (microsservicos): no monolito, a FK do rateio
-        // tambem impedia excluir uma categoria usada em titulo. Agora os
-        // rateios ficam nos bancos do conta-pagar-service e do
-        // conta-receber-service, entao essa protecao deixa de existir.
-        // Decisao: NAO consultar esses servicos daqui, pois criaria uma
-        // dependencia circular (eles ja chamam este servico). Os titulos
-        // guardam uma copia do rotulo da categoria, entao continuam
-        // legiveis mesmo se a categoria for excluida.
         repository.delete(conta);
     }
 
-    // ------------------------------------------------------------------
-    // Regras da hierarquia
-    // ------------------------------------------------------------------
-
-    private PlanoConta resolverSuperior(String codigoSuperior) {
+private PlanoConta resolverSuperior(String codigoSuperior) {
         if (codigoSuperior == null || codigoSuperior.isBlank()) {
             return null;
         }
@@ -156,7 +121,6 @@ public class PlanoContaService {
         PlanoConta superior = repository.findByCodigo(codigoSuperior)
                 .orElseThrow(() -> new NegocioException("Conta superior inexistente: " + codigoSuperior + "."));
 
-        // RN01: so uma conta consolidada pode agrupar outras.
         if (!Boolean.TRUE.equals(superior.getConsolidada())) {
             throw new NegocioException(
                     "A conta '%s' nao e consolidada e por isso nao pode ter subcontas."
@@ -165,7 +129,6 @@ public class PlanoContaService {
         return superior;
     }
 
-    /** Impede que uma conta vire subconta dela mesma ou de uma descendente. */
     private void validarHierarquia(PlanoConta conta, PlanoConta novoSuperior) {
         PlanoConta atual = novoSuperior;
         while (atual != null) {

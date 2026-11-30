@@ -20,7 +20,6 @@ import com.ifgoianomih.contas_pagar.lancamento.LancamentoDtos.LancamentoResponse
 
 import jakarta.validation.Valid;
 
-/** Lancamento contabil por partida dobrada (livro, cap. 12). */
 @RestController
 @RequestMapping("/api/lancamentos")
 public class LancamentoController {
@@ -55,7 +54,6 @@ public class LancamentoController {
         return ResponseEntity.created(URI.create("/api/lancamentos/" + criado.id())).body(criado);
     }
 
-    /** Lancamento contabil nao se apaga: estorna-se. */
     @DeleteMapping("/{id}")
     public LancamentoResponse estornar(@PathVariable Long id) {
         return service.estornar(id);

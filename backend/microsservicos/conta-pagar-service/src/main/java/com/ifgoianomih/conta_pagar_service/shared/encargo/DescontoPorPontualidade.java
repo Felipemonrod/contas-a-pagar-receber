@@ -5,12 +5,6 @@ import java.time.LocalDate;
 
 import org.springframework.stereotype.Component;
 
-/**
- * STRATEGY: desconto concedido quando a quitacao ocorre dentro da validade.
- *
- * RN05 (livro, cap. 3, p. 60): o titulo carrega "valor do desconto" e
- * "validade do desconto". Passada essa data, o desconto deixa de valer.
- */
 @Component
 public class DescontoPorPontualidade implements PoliticaEncargo {
 

@@ -1,9 +1,3 @@
-/**
- * Testes do adapter de titulos.
- *
- * Funcoes puras: recebem um objeto e devolvem outro, sem rede.
- */
-
 import { describe, expect, it } from 'vitest';
 import {
   dePagar,
@@ -17,7 +11,6 @@ import {
 } from './titulos';
 import type { ContaPagarApi, ContaReceberApi } from '../api/tipos';
 
-/** Conta a pagar de exemplo, com rateio, como a do contrato. */
 const contaAPagar: ContaPagarApi = {
   id: 1,
   numeroTitulo: 'DUP-123456',
@@ -48,7 +41,6 @@ describe('tipo do titulo', () => {
   });
 
   it('usa OUTROS para um rotulo que a API nao conhece', () => {
-    // A tela do livro oferecia "Boleto", que a API recusa.
     expect(rotuloParaTipo('Boleto')).toBe('OUTROS');
   });
 });
@@ -147,7 +139,6 @@ describe('tituloParaRegistro', () => {
 });
 
 describe('registroParaTitulo preserva o rateio', () => {
-  /** Formulário preenchido como a tela exibiria o título do contrato. */
   const comoNaTela = {
     'Número do Título': 'DUP-123456',
     'Nome do Fornecedor': 'Greensoft Informatica Ltda',
@@ -164,7 +155,6 @@ describe('registroParaTitulo preserva o rateio', () => {
   it('devolve o rateio atual, que o formulário do livro não mostra', () => {
     const corpo = registroParaTitulo(comoNaTela, 1, dePagar(contaAPagar));
 
-    // Sem isto, o PUT limparia os rateios do título em silêncio.
     expect(corpo.rateios).toEqual([
       { planoContaId: 10, valor: 600 },
       { planoContaId: 13, valor: 400 },
@@ -194,7 +184,6 @@ describe('registroParaTitulo preserva o rateio', () => {
       desconto: 50,
       acrescimoDia: 2,
     });
-    // Campo em branco não é enviado, em vez de virar texto vazio.
     expect(corpo.observacao).toBeUndefined();
   });
 

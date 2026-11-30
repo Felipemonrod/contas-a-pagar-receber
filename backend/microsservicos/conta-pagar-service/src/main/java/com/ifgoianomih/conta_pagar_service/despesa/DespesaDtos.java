@@ -29,7 +29,6 @@ public final class DespesaDtos {
             LocalDate previsaoPagamento) {
     }
 
-    /** Dados que so se conhecem quando a fatura chega (RN03). */
     public record GerarTituloRequest(
 
             @NotBlank(message = "O numero do titulo e obrigatorio")

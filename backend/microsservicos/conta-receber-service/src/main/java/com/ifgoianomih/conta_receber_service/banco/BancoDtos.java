@@ -8,14 +8,11 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
-/** DTOs do cadastro bancario: banco, agencia e conta corrente. */
 public final class BancoDtos {
 
     private BancoDtos() {}
 
-    // ---------------------------------------------------------- banco
-
-    public record BancoRequest(
+public record BancoRequest(
             @NotBlank(message = "O codigo do banco e obrigatorio")
             @Size(max = 4, message = "O codigo deve ter no maximo 4 caracteres")
             String codigo,
@@ -34,9 +31,7 @@ public final class BancoDtos {
 
     public record BancoItemResponse(Long id, String codigo, String nome) {}
 
-    // -------------------------------------------------------- agencia
-
-    public record AgenciaRequest(
+public record AgenciaRequest(
             @NotNull(message = "O banco e obrigatorio")
             Long bancoId,
 
@@ -72,9 +67,7 @@ public final class BancoDtos {
             List<ContaCorrenteResponse> contas) {
     }
 
-    // -------------------------------------------------- conta corrente
-
-    public record ContaCorrenteRequest(
+public record ContaCorrenteRequest(
             @NotNull(message = "A agencia e obrigatoria")
             Long agenciaId,
 

@@ -14,7 +14,6 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Lado N do 1:N com Pessoa; lado N do N:1 com Cidade. */
 @Entity
 @Table(name = "endereco")
 @Getter

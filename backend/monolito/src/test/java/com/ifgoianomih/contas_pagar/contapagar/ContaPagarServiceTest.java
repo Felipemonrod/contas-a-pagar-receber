@@ -43,10 +43,6 @@ import com.ifgoianomih.contas_pagar.shared.encargo.JurosPorAtraso;
 import com.ifgoianomih.contas_pagar.shared.exception.NegocioException;
 import com.ifgoianomih.contas_pagar.shared.exception.RecursoNaoEncontradoException;
 
-/**
- * Regras de negocio do lancamento e da quitacao, com os repositorios
- * simulados. Sem banco e sem contexto Spring: o alvo aqui e a regra.
- */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 @DisplayName("ContaPagarService — regras de negocio")
@@ -97,9 +93,7 @@ class ContaPagarServiceTest {
                 .thenAnswer(invocacao -> invocacao.getArgument(0));
     }
 
-    // ---------------------------------------------------------------- apoio
-
-    private Pessoa pessoaCom(Long id, String nome, String... papeis) {
+private Pessoa pessoaCom(Long id, String nome, String... papeis) {
         Pessoa p = new Pessoa();
         p.setId(id);
         p.setNome(nome);
@@ -140,9 +134,7 @@ class ContaPagarServiceTest {
                 null, rateios);
     }
 
-    // ------------------------------------------------------------ lancamento
-
-    @Test
+@Test
     @DisplayName("lanca o titulo quando tudo esta valido")
     void lancamentoValido() {
         var resposta = service.lancar(pedido(1L, "1000.00",
@@ -229,9 +221,7 @@ class ContaPagarServiceTest {
                 .isInstanceOf(RecursoNaoEncontradoException.class);
     }
 
-    // -------------------------------------------------------------- quitacao
-
-    private ContaPagar tituloEmAberto() {
+private ContaPagar tituloEmAberto() {
         ContaPagar conta = new ContaPagar();
         conta.setId(1L);
         conta.setNumeroTitulo("DUP-001");
@@ -281,7 +271,6 @@ class ContaPagarServiceTest {
         var resposta = service.quitar(1L,
                 new QuitacaoRequest(LocalDate.of(2026, 10, 25), "PIX", null, null));
 
-        // 15 dias de atraso x 2,00 = 30,00 acima do valor
         assertThat(resposta.totalPago()).isEqualByComparingTo("1030.00");
         assertThat(resposta.situacao()).isEqualTo(Situacoes.PAGA);
     }
@@ -347,9 +336,7 @@ class ContaPagarServiceTest {
                 .hasMessageContaining("Forma de pagamento invalida");
     }
 
-    // ---------------------------------------------------- alteracao e cancelamento
-
-    @Test
+@Test
     @DisplayName("RN11 — recusa alterar titulo que ja tem pagamento")
     void rn11AlterarComPagamento() {
         ContaPagar conta = tituloEmAberto();

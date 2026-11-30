@@ -22,7 +22,6 @@ import com.ifgoianomih.contas_pagar.cheque.ChequeDtos.MudancaSituacaoRequest;
 
 import jakarta.validation.Valid;
 
-/** Cheque pre-datado (livro, cap. 16). */
 @RestController
 @RequestMapping("/api/cheques")
 public class ChequeController {
@@ -42,7 +41,6 @@ public class ChequeController {
         return service.listar(situacao, pessoaId, de, ate);
     }
 
-    /** Cheques em carteira cuja data de deposito ja chegou. */
     @GetMapping("/a-depositar")
     public List<ChequeResponse> aDepositar() {
         return service.aDepositar();

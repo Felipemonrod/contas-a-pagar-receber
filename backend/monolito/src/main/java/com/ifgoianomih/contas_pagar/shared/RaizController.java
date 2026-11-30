@@ -6,13 +6,6 @@ import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * A aplicacao e uma API REST e nao tem pagina inicial. Sem este controlador,
- * quem abre http://localhost:8080 ve a pagina de erro padrao do Spring e
- * acha que o sistema esta fora do ar.
- *
- * Aqui a raiz devolve um indice dos recursos disponiveis.
- */
 @RestController
 public class RaizController {
 

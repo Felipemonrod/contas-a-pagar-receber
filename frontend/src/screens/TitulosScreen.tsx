@@ -1,17 +1,3 @@
-/**
- * Tela de Pagamentos e de Recebimentos.
- *
- * As duas sao o mesmo componente porque na API sao endpoints espelhados:
- * muda o endereco, o papel exigido da pessoa (FORNECEDOR x CLIENTE) e os
- * nomes dos campos de quitacao. Tudo isso chega por `lado` e pelas funcoes
- * de API passadas como propriedade, que e o que mantem esta tela sem saber
- * de qual dos dois lados ela esta tratando.
- *
- * Diferenca em relacao ao formulario do livro: lancar um titulo e quita-lo
- * sao duas acoes separadas, porque sao dois endpoints, e a regra RN11 recusa
- * alterar um titulo que ja tenha quitacao.
- */
-
 import { useState } from 'react';
 import { Button, DataTable, Modal } from '../components';
 import { RecordForm, type ListasDeEscolha } from '../RecordForm';
@@ -30,7 +16,6 @@ import type { ContaPagarNova, FormaPagamento, SimulacaoApi } from '../api/tipos'
 import { Carregando, Erro, Vazio } from '../ui/estados';
 import { JanelaDeQuitacao } from './JanelaDeQuitacao';
 
-/** As chamadas de API do lado em uso, já convertidas para a forma comum. */
 export type OperacoesDeTitulo = {
   listar: () => Promise<Titulo[]>;
   criar: (corpo: ContaPagarNova) => Promise<Titulo>;
@@ -40,7 +25,6 @@ export type OperacoesDeTitulo = {
     id: number,
     dados: { data: string; forma: FormaPagamento; valor?: number },
   ) => Promise<Titulo>;
-  /** CANCELA o título; não exclui. Recusado se já houver quitação (RN11). */
   cancelar: (id: number) => Promise<Titulo>;
 };
 
@@ -58,7 +42,6 @@ export function TitulosScreen({
   operacoes,
   onAviso,
 }: {
-  /** 'pagamentos' ou 'recebimentos'. */
   entity: Entity;
   lado: ConfiguracaoDoLado;
   operacoes: OperacoesDeTitulo;
@@ -68,20 +51,15 @@ export function TitulosScreen({
 
   const [janela, setJanela] = useState<Janela>(null);
   const [selecionado, setSelecionado] = useState<string>();
-  // Texto ja confirmado na janela "Localizar", e o que esta sendo digitado.
   const [busca, setBusca] = useState('');
   const [buscaDigitada, setBuscaDigitada] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [erroDoFormulario, setErroDoFormulario] = useState<unknown>('');
 
   const recurso = useRecurso(() => operacoes.listar(), `titulos:${lado.direcao}`);
-  // O formulario precisa das pessoas para o campo de escolha, e a gravacao
-  // precisa delas para trocar o nome escolhido pelo `pessoaId`.
   const pessoas = useRecurso(() => listarPessoas(lado.papel), `pessoas:${lado.papel}`);
 
   const titulos = recurso.dados ?? [];
-  // A API de titulos nao tem filtro por nome ou numero (so situacao e
-  // periodo), entao a busca e feita sobre a lista ja carregada.
   const encontrados = busca
     ? titulos.filter(
         titulo =>
@@ -91,7 +69,6 @@ export function TitulosScreen({
     : titulos;
   const linhas = encontrados.map(titulo => tituloParaRegistro(titulo, lado));
 
-  /** O campo de pessoa oferece os cadastros reais, vindos da API. */
   const listas: ListasDeEscolha = {
     [lado.campoDaPessoa]: (pessoas.dados ?? []).map(pessoa => pessoa.nome),
   };
@@ -139,12 +116,6 @@ export function TitulosScreen({
     setJanela({ tipo: 'incluir' });
   }
 
-  /**
-   * Grava o lancamento na API.
-   *
-   * O nome escolhido na tela vira `pessoaId` aqui. Se nao casar com nenhum
-   * cadastro carregado, a tela avisa em vez de mandar um id invalido.
-   */
   async function gravar(valores: Record<string, string>) {
     if (!janela || (janela.tipo !== 'incluir' && janela.tipo !== 'editar')) return;
     const editando = janela.tipo === 'editar' ? janela.titulo : undefined;
@@ -178,11 +149,6 @@ export function TitulosScreen({
     }
   }
 
-  /**
-   * Cancela o título. A API não exclui: muda a situação para CANCELADA e
-   * mantém o registro, porque o histórico depende dele existir. Recusa com
-   * 422 se já houver quitação (regra RN11).
-   */
   async function cancelar(titulo: Titulo) {
     setSalvando(true);
     try {
@@ -198,7 +164,6 @@ export function TitulosScreen({
     }
   }
 
-  /** Decide o que aparece no lugar da tabela conforme o estado da requisicao. */
   function conteudo() {
     if (recurso.carregando) return <Carregando mensagem="Carregando títulos…" />;
     if (recurso.erro) {
@@ -244,7 +209,6 @@ export function TitulosScreen({
         </div>
       </div>
 
-      {/* O formulario precisa dos cadastros; avisa se a lista nao veio. */}
       {pessoas.erro && (
         <Erro
           mensagem={`Não foi possível carregar os cadastros: ${pessoas.erro}`}
@@ -308,7 +272,6 @@ export function TitulosScreen({
       {janela?.tipo === 'cancelar' && (
         <Modal title="Cancelar Título" compact onClose={() => setJanela(null)}>
           <div className="form-body">
-            {/* Cancelar nao apaga: o titulo continua na lista, marcado. */}
             <p>
               Confirma o cancelamento deste título? Ele continuará na lista, com a situação
               CANCELADA.

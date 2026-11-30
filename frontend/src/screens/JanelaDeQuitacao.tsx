@@ -1,14 +1,3 @@
-/**
- * Janela de quitacao de um titulo, nos dois lados do caixa.
- *
- * Existe separada do formulario de lancamento porque na API sao dois
- * endpoints: o titulo e criado em aberto, e a quitacao e um POST proprio.
- *
- * Antes de confirmar, a tela pede a previa do valor devido na data escolhida
- * (GET /simulacao), que nao grava nada e ja aplica desconto ou juros. Assim
- * o usuario ve quanto vai pagar ou receber antes de decidir.
- */
-
 import { useState } from 'react';
 import { Button, Modal } from '../components';
 import { useRecurso } from '../hooks/useRecurso';
@@ -17,7 +6,6 @@ import { displayValue } from '../data';
 import type { FormaPagamento, SimulacaoApi } from '../api/tipos';
 import type { ConfiguracaoDoLado, Titulo } from '../adapters/titulos';
 
-/** Formas de pagamento aceitas pela API, com o rotulo mostrado na tela. */
 const FORMAS: Record<FormaPagamento, string> = {
   DINHEIRO: 'Dinheiro',
   PIX: 'PIX',
@@ -27,7 +15,6 @@ const FORMAS: Record<FormaPagamento, string> = {
   CARTAO: 'Cartão',
 };
 
-/** Os textos mudam conforme o lado: paga-se um, recebe-se o outro. */
 const TEXTOS = {
   PAGAR: {
     tituloDaJanela: 'Quitação de Título',
@@ -49,7 +36,6 @@ const TEXTOS = {
   },
 } as const;
 
-/** Data de hoje no formato `yyyy-MM-dd`, que e o que a API espera. */
 function hoje(): string {
   return new Date().toLocaleDateString('sv-SE');
 }
@@ -64,33 +50,24 @@ export function JanelaDeQuitacao({
 }: {
   titulo: Titulo;
   lado: ConfiguracaoDoLado;
-  /** Consulta a previa do valor devido numa data, sem gravar nada. */
   simular: (id: number, data: string) => Promise<SimulacaoApi>;
-  /** Grava a quitacao e devolve o titulo atualizado. */
   quitar: (
     id: number,
     dados: { data: string; forma: FormaPagamento; valor?: number },
   ) => Promise<Titulo>;
   onFechar: () => void;
-  /** Avisado com a mensagem de sucesso depois de gravar. */
   onQuitado: (mensagem: string) => void;
 }) {
   const textos = TEXTOS[lado.direcao];
 
   const [data, setData] = useState(hoje());
   const [forma, setForma] = useState<FormaPagamento>('PIX');
-  // Vazio significa "quitacao integral": a API calcula o valor devido.
   const [valor, setValor] = useState('');
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
 
-  // A previa e refeita toda vez que a data muda.
   const previa = useRecurso(() => simular(titulo.id, data), `simulacao:${titulo.id}:${data}`);
 
-  /**
-   * Guarda um valor novo e limpa a mensagem de erro anterior: assim que o
-   * usuario muda alguma coisa, o erro da tentativa passada deixa de valer.
-   */
   function alterar<T>(guardar: (valor: T) => void): (valor: T) => void {
     return novo => {
       guardar(novo);
@@ -110,7 +87,6 @@ export function JanelaDeQuitacao({
       const atualizado = await quitar(titulo.id, {
         data,
         forma,
-        // Campo em branco: a API cobra o valor devido integral.
         valor: informado ? Number(informado) : undefined,
       });
 

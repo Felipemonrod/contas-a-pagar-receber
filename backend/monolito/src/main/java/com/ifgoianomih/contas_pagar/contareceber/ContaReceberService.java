@@ -30,17 +30,6 @@ import com.ifgoianomih.contas_pagar.shared.encargo.Encargos;
 import com.ifgoianomih.contas_pagar.shared.exception.NegocioException;
 import com.ifgoianomih.contas_pagar.shared.exception.RecursoNaoEncontradoException;
 
-/**
- * PADRAO SERVICE LAYER: concentra as regras de negocio. O controller so
- * recebe e devolve HTTP; o repositorio so fala com o banco.
- *
- * Tambem funciona como FACADE: expoe operacoes simples ("lancar", "quitar")
- * sobre varios repositorios e sobre a calculadora de encargos.
- *
- * @Transactional garante que, se algo falhar no meio, nada e gravado pela
- * metade. E o Spring que cria a transacao, usando um PROXY em volta desta
- * classe.
- */
 @Service
 @Transactional(readOnly = true)
 public class ContaReceberService {
@@ -74,11 +63,7 @@ public class ContaReceberService {
         this.mapper = mapper;
     }
 
-    // ------------------------------------------------------------------
-    // Consultas
-    // ------------------------------------------------------------------
-
-    public List<ContaReceberResponse> listar(String situacao, LocalDate de, LocalDate ate) {
+public List<ContaReceberResponse> listar(String situacao, LocalDate de, LocalDate ate) {
         if (situacao != null && de != null && ate != null) {
             return mapper.paraResposta(
                     contaRepository.findBySituacaoCodigoAndVencimentoBetweenOrderByVencimento(situacao, de, ate));
@@ -96,26 +81,17 @@ public class ContaReceberService {
         return mapper.paraResposta(carregar(id));
     }
 
-    /**
-     * Uso interno: devolve a entidade gerenciada. So e chamado dentro de uma
-     * transacao - por isso as colecoes (rateios, recebimentos) podem ser lidas.
-     */
     private ContaReceber carregar(Long id) {
         return contaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Conta a receber", id));
     }
 
-    /** Titulos vencidos e ainda em aberto. */
     public List<ContaReceberResponse> inadimplentes() {
         return mapper.paraResposta(
                 contaRepository.findBySituacaoCodigoAndVencimentoBefore(Situacoes.ABERTA, LocalDate.now()));
     }
 
-    // ------------------------------------------------------------------
-    // Lancamento de titulo
-    // ------------------------------------------------------------------
-
-    @Transactional
+@Transactional
     public ContaReceberResponse lancar(ContaReceberRequest req) {
         if (contaRepository.existsByNumeroTitulo(req.numeroTitulo())) {
             throw new NegocioException("Ja existe um titulo com o numero " + req.numeroTitulo() + ".");
@@ -156,8 +132,6 @@ public class ContaReceberService {
             PlanoConta categoria = planoContaRepository.findById(pedido.planoContaId())
                     .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria", pedido.planoContaId()));
 
-            // RN01 (livro, cap. 3, p. 48): conta consolidada agrupa outras
-            // e nao recebe lancamento.
             if (!categoria.aceitaLancamento()) {
                 throw new NegocioException(
                         "A categoria '%s' e consolidada e nao aceita lancamento.".formatted(categoria.getDescricao()));
@@ -178,16 +152,6 @@ public class ContaReceberService {
         }
     }
 
-    /**
-     * Ajusta o rateio de um titulo que ja existe.
-     *
-     * Nao da para simplesmente limpar a colecao e reinserir: a tabela tem
-     * restricao de unicidade por (titulo, categoria), e ao reenviar o mesmo
-     * rateio o banco recusa a nova linha antes de a antiga ser removida.
-     *
-     * Entao as linhas que permanecem sao atualizadas no lugar, as que
-     * sairam do pedido sao removidas e so as realmente novas sao criadas.
-     */
     private void reconciliarRateios(ContaReceber conta, List<RateioRecebimentoRequest> pedidos) {
         List<RateioRecebimentoRequest> novos = pedidos != null ? pedidos : List.of();
 
@@ -204,7 +168,6 @@ public class ContaReceberService {
                 .map(RateioRecebimentoRequest::planoContaId)
                 .collect(Collectors.toSet());
 
-        // Fora do pedido: remove (o orphanRemoval cuida do DELETE)
         conta.getRateios().removeIf(r -> !categoriasPedidas.contains(r.getPlanoConta().getId()));
 
         for (RateioRecebimentoRequest pedido : novos) {
@@ -225,7 +188,6 @@ public class ContaReceberService {
         }
     }
 
-    /** RN01: conta consolidada agrupa outras e nao aceita lancamento. */
     private PlanoConta exigirCategoriaAnalitica(Long planoContaId) {
         PlanoConta categoria = planoContaRepository.findById(planoContaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria", planoContaId));
@@ -237,12 +199,7 @@ public class ContaReceberService {
         return categoria;
     }
 
-    // ------------------------------------------------------------------
-    // Quitacao
-    // ------------------------------------------------------------------
-
-    /** Previa do valor devido numa data, sem gravar nada. */
-    public SimulacaoRecebimentoResponse simular(Long id, LocalDate data) {
+public SimulacaoRecebimentoResponse simular(Long id, LocalDate data) {
         ContaReceber conta = carregar(id);
         LocalDate dataSimulada = data != null ? data : LocalDate.now();
         Encargos encargos = calculadora.calcular(conta, dataSimulada);
@@ -255,10 +212,6 @@ public class ContaReceberService {
                 encargos.aplicarSobre(conta.saldoDevedor()));
     }
 
-    /**
-     * RN07: quitar e registrar um recebimento, nunca apagar o titulo.
-     * Aceita recebimento parcial - a situacao vira PARCIAL ate o saldo zerar.
-     */
     @Transactional
     public ContaReceberResponse quitar(Long id, QuitacaoRecebimentoRequest req) {
         ContaReceber conta = carregar(id);
@@ -276,7 +229,6 @@ public class ContaReceberService {
         FormaPagamento forma = formaPagamentoRepository.findByCodigo(req.formaPagamento())
                 .orElseThrow(() -> new NegocioException("Forma de recebimento invalida: " + req.formaPagamento()));
 
-        // As Strategies decidem desconto e juros para esta data.
         Encargos encargos = calculadora.calcular(conta, req.dataRecebimento());
         BigDecimal valorDevido = encargos.aplicarSobre(conta.saldoDevedor());
 
@@ -302,11 +254,7 @@ public class ContaReceberService {
         return mapper.paraResposta(contaRepository.save(conta));
     }
 
-    // ------------------------------------------------------------------
-    // Alteracao e cancelamento
-    // ------------------------------------------------------------------
-
-    @Transactional
+@Transactional
     public ContaReceberResponse alterar(Long id, ContaReceberRequest req) {
         ContaReceber conta = carregar(id);
 
@@ -314,7 +262,6 @@ public class ContaReceberService {
             throw new NegocioException("Titulo com recebimento registrado nao pode ser alterado.");
         }
 
-        // Numero do titulo: so valida a unicidade se de fato mudou.
         if (!conta.getNumeroTitulo().equals(req.numeroTitulo())) {
             if (contaRepository.existsByNumeroTitulo(req.numeroTitulo())) {
                 throw new NegocioException(
@@ -323,7 +270,6 @@ public class ContaReceberService {
             conta.setNumeroTitulo(req.numeroTitulo());
         }
 
-        // Trocar a pessoa exige o mesmo papel que o lancamento exige.
         if (!conta.getPessoa().getId().equals(req.pessoaId())) {
             conta.setPessoa(exigirPessoaComCliente(req.pessoaId()));
         }
@@ -342,7 +288,6 @@ public class ContaReceberService {
         return mapper.paraResposta(contaRepository.save(conta));
     }
 
-    /** RN07: cancelar muda a situacao; o registro continua na base. */
     @Transactional
     public ContaReceberResponse cancelar(Long id) {
         ContaReceber conta = carregar(id);
@@ -355,10 +300,6 @@ public class ContaReceberService {
         return mapper.paraResposta(contaRepository.save(conta));
     }
 
-    /**
-     * Marca como VENCIDA todo titulo em aberto cujo vencimento ja passou.
-     * O livro derivava isso na tela; aqui a situacao e dado explicito.
-     */
     @Transactional
     public int atualizarVencidas() {
         List<ContaReceber> vencidas =
@@ -369,11 +310,6 @@ public class ContaReceberService {
         return vencidas.size();
     }
 
-    /**
-     * RN04 (livro, cap. 3, p. 56): titulo so pode ser vinculado a quem esta
-     * cadastrado com o papel correspondente. Vale tanto no lancamento
-     * quanto na troca de pessoa durante a alteracao.
-     */
     private Pessoa exigirPessoaComCliente(Long pessoaId) {
         Pessoa pessoa = pessoaRepository.findById(pessoaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Pessoa", pessoaId));

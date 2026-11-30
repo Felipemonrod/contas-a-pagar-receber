@@ -13,6 +13,5 @@ public interface LancamentoRepository extends JpaRepository<Lancamento, Long> {
 
     List<Lancamento> findAllByOrderByDataDescIdDesc();
 
-    /** Lancamentos que envolvem uma conta, de qualquer dos dois lados. */
     List<Lancamento> findByContaCreditoIdOrContaDebitoIdOrderByDataDesc(Long credito, Long debito);
 }

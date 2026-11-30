@@ -1,12 +1,3 @@
-/**
- * Janela que move o cheque no seu ciclo.
- *
- * O ciclo e EM_CARTEIRA -> DEPOSITADO -> COMPENSADO ou DEVOLVIDO, e cheque
- * compensado nao muda mais. A janela oferece so os destinos validos a
- * partir de onde o cheque esta, em vez de deixar o usuario escolher
- * qualquer um e receber 422 da API.
- */
-
 import { useState } from 'react';
 import { Button, Modal } from '../components';
 import { mudarSituacaoDoCheque } from '../api/cheques';
@@ -81,7 +72,6 @@ export function JanelaDeSituacao({
             {cheque.vencido && <span className="marca-vencido">depósito vencido</span>}
           </p>
 
-          {/* Cheque no fim do ciclo nao tem para onde ir. */}
           {!destinos.length ? (
             <p className="estado-vazio">
               Cheque {SITUACOES_DO_CHEQUE[cheque.situacao].toLowerCase()}: o ciclo terminou e a

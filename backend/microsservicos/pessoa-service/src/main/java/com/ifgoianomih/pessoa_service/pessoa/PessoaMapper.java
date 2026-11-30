@@ -9,7 +9,6 @@ import com.ifgoianomih.pessoa_service.pessoa.PessoaDtos.EnderecoResponse;
 import com.ifgoianomih.pessoa_service.pessoa.PessoaDtos.PessoaResponse;
 import com.ifgoianomih.pessoa_service.pessoa.PessoaDtos.TelefoneResponse;
 
-/** PADRAO MAPPER: converte a entidade Pessoa no DTO de resposta. */
 @Component
 public class PessoaMapper {
 

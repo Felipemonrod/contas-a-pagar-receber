@@ -19,12 +19,6 @@ import com.ifgoianomih.conta_receber_service.response.PessoaResponse;
 import com.ifgoianomih.conta_receber_service.shared.exception.NegocioException;
 import com.ifgoianomih.conta_receber_service.shared.exception.RecursoNaoEncontradoException;
 
-/**
- * Cheque pre-datado (livro, cap. 16).
- *
- * RN15: e um recebimento com data de deposito futura, vinculado a
- * cliente, banco, agencia e conta corrente, e funciona como garantia.
- */
 @Service
 @Transactional(readOnly = true)
 public class ChequeService {
@@ -32,7 +26,6 @@ public class ChequeService {
     private static final String PAPEL_CLIENTE = "CLIENTE";
     private static final String EM_CARTEIRA = "EM_CARTEIRA";
 
-    /** Situacoes validas no ciclo de vida do cheque. */
     private static final Set<String> SITUACOES =
             Set.of(EM_CARTEIRA, "DEPOSITADO", "COMPENSADO", "DEVOLVIDO");
 
@@ -65,7 +58,6 @@ public class ChequeService {
         return cheques.stream().map(this::paraResposta).toList();
     }
 
-    /** Cheques em carteira cuja data de deposito ja chegou. */
     public List<ChequeResponse> aDepositar() {
         return repository.findBySituacaoOrderByDeposito(EM_CARTEIRA).stream()
                 .filter(c -> !c.getDeposito().isAfter(LocalDate.now()))
@@ -79,16 +71,12 @@ public class ChequeService {
 
     @Transactional
     public ChequeResponse cadastrar(ChequeRequest req) {
-        // Chamada REST ao pessoa-service (Feign + Retry + Circuit Breaker).
-        // Pessoa inexistente -> 404; servico fora do ar -> 503.
         PessoaResponse emitente = pessoaIntegracao.buscar(req.pessoaId());
 
-        // Cheque pre-datado e forma de recebimento: so de quem e cliente.
         if (!emitente.temPapel(PAPEL_CLIENTE)) {
             throw new NegocioException(
                     "A pessoa '%s' nao esta cadastrada como cliente.".formatted(emitente.nome()));
         }
-        // Mesma regra dos titulos: pessoa inativada nao entra em operacao nova.
         if (Boolean.FALSE.equals(emitente.ativo())) {
             throw new NegocioException(
                     "A pessoa '%s' esta inativa e nao pode receber novos titulos.".formatted(emitente.nome()));
@@ -149,7 +137,6 @@ public class ChequeService {
         return paraResposta(repository.save(cheque));
     }
 
-    /** Move o cheque pelo ciclo: em carteira, depositado, compensado ou devolvido. */
     @Transactional
     public ChequeResponse mudarSituacao(Long id, MudancaSituacaoRequest req) {
         ChequePreDatado cheque = carregar(id);

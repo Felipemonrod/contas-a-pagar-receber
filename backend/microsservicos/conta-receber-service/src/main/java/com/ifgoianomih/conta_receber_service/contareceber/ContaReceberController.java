@@ -26,10 +26,6 @@ import com.ifgoianomih.conta_receber_service.contareceber.dto.SimulacaoRecebimen
 
 import jakarta.validation.Valid;
 
-/**
- * Camada de entrada HTTP. Nao contem regra de negocio: recebe, delega ao
- * service e devolve o DTO de resposta.
- */
 @RestController
 @RequestMapping("/api/contas-receber")
 public class ContaReceberController {
@@ -40,12 +36,6 @@ public class ContaReceberController {
         this.service = service;
     }
 
-    /**
-     * Bulkhead (Aula 14): no maximo N consultas executando AO MESMO TEMPO.
-     * A consulta por periodo pode varrer muitos titulos; se muitas chegarem
-     * juntas, as excedentes recebem 503 na hora, em vez de todas disputarem
-     * o banco e deixarem o servico lento para todo mundo.
-     */
     @GetMapping
     @Bulkhead(name = "consulta", type = Bulkhead.Type.SEMAPHORE)
     public List<ContaReceberResponse> listar(
@@ -65,10 +55,6 @@ public class ContaReceberController {
         return service.inadimplentes();
     }
 
-    /**
-     * RateLimiter (Aula 14): limita quantas insercoes entram por ciclo de
-     * tempo, impedindo a insercao em massa de titulos. Acima do limite: 429.
-     */
     @PostMapping
     @RateLimiter(name = "insercao")
     public ResponseEntity<ContaReceberResponse> lancar(@RequestBody @Valid ContaReceberRequest req) {
@@ -88,7 +74,6 @@ public class ContaReceberController {
         return service.simular(id, data);
     }
 
-    /** Registrar recebimento tambem e insercao: mesma cota do lancamento. */
     @PostMapping("/{id}/recebimento")
     @RateLimiter(name = "insercao")
     public ContaReceberResponse quitar(@PathVariable Long id, @RequestBody @Valid QuitacaoRecebimentoRequest req) {

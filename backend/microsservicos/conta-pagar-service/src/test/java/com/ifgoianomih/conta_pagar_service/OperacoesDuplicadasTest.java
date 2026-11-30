@@ -17,19 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.ifgoianomih.conta_pagar_service.contapagar.ContaPagarRepository;
 
-/**
- * Enunciado, secao 9: "operacoes repetidas ou duplicadas".
- *
- * Cenario: o cliente reenvia a mesma requisicao (clique duplo, timeout no
- * gateway seguido de nova tentativa). Nenhuma das operacoes de escrita e
- * repetida automaticamente pelo Retry (so os GETs aos outros servicos
- * sao), entao a protecao contra duplicidade esta na regra de negocio.
- *
- * Resultados esperados:
- *  - mesmo lancamento duas vezes: 201 e depois 422, um unico titulo;
- *  - quitar titulo ja quitado: 422 (RN07), sem novo pagamento;
- *  - gerar titulo duas vezes da mesma despesa: a segunda e recusada (RN03).
- */
 @Transactional
 @DisplayName("Operacoes repetidas ou duplicadas")
 class OperacoesDuplicadasTest extends ContaPagarTesteBase {
@@ -110,8 +97,6 @@ class OperacoesDuplicadasTest extends ContaPagarTesteBase {
                 .andExpect(jsonPath("$.realizada", is(true)))
                 .andExpect(jsonPath("$.numeroTitulo", is("DUPL-ENERGIA-1")));
 
-        // Numero diferente de proposito: assim o 422 so pode vir da RN03
-        // (despesa ja realizada), e nao da checagem de numero repetido.
         mvc.perform(post("/api/despesas/{id}/gerar-titulo", despesaId)
                         .contentType(MediaType.APPLICATION_JSON).content("""
                                 { "numeroTitulo": "DUPL-ENERGIA-2", "pessoaId": 1, "valor": 312.40,

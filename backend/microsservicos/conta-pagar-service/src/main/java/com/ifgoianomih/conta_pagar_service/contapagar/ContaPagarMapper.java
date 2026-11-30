@@ -9,12 +9,6 @@ import com.ifgoianomih.conta_pagar_service.contapagar.dto.ContaPagarResponse;
 import com.ifgoianomih.conta_pagar_service.contapagar.dto.ContaPagarResponse.PagamentoResponse;
 import com.ifgoianomih.conta_pagar_service.contapagar.dto.ContaPagarResponse.RateioResponse;
 
-/**
- * PADRAO MAPPER (variacao do Adapter).
- *
- * Converte a entidade em DTO. Fica isolado numa classe so para que nem o
- * service nem o controller precisem conhecer os dois formatos ao mesmo tempo.
- */
 @Component
 public class ContaPagarMapper {
 
@@ -60,7 +54,6 @@ public class ContaPagarMapper {
         return contas.stream().map(this::paraResposta).toList();
     }
 
-    /** Evita NullPointerException quando o campo opcional nao vem no JSON. */
     public static BigDecimal ouZero(BigDecimal valor) {
         return valor == null ? BigDecimal.ZERO : valor;
     }

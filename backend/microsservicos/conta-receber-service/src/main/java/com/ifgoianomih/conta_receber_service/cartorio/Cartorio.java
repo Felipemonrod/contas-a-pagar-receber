@@ -9,12 +9,6 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-/**
- * Cartorio de protesto. Equivale a Cartorio.db do livro (cap. 5, p. 77).
- *
- * RN16: o cartorio precisa estar cadastrado antes de o titulo ser
- * enviado a protesto.
- */
 @Entity
 @Table(name = "cartorio")
 @Getter

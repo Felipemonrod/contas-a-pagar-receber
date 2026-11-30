@@ -32,7 +32,6 @@ public final class ChequeDtos {
             @DecimalMin(value = "0.01", message = "O valor deve ser maior que zero")
             BigDecimal valor,
 
-            /** Titulo que o cheque garante. Opcional. */
             Long contaReceberId,
 
             @Size(max = 80) String descricao) {

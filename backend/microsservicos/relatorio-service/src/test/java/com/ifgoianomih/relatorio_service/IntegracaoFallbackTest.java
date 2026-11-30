@@ -24,15 +24,8 @@ import com.ifgoianomih.relatorio_service.integracao.ContaPagarIntegracao;
 import com.ifgoianomih.relatorio_service.proxy.ContaPagarProxy;
 import com.ifgoianomih.relatorio_service.proxy.ContaReceberProxy;
 
-/**
- * Aqui as classes de integracao sao as REAIS (com Retry e Circuit Breaker);
- * so os clientes Feign sao simulados. Confere que, quando o servico de
- * origem falha, o Retry tenta de novo e o fallback vira 503 com a mensagem
- * dizendo qual servico esta fora.
- */
 @SpringBootTest(properties = {
         "eureka.client.enabled=false",
-        // espera curta entre tentativas so para o teste nao demorar
         "resilience4j.retry.instances.conta-pagar-service.wait-duration=10ms",
         "resilience4j.retry.instances.conta-receber-service.wait-duration=10ms"
 })
@@ -65,7 +58,6 @@ class IntegracaoFallbackTest {
                 .andExpect(jsonPath("$.mensagem").value(ContaPagarIntegracao.MENSAGEM_INDISPONIVEL))
                 .andExpect(jsonPath("$.mensagem").value(containsString("conta-pagar-service")));
 
-        // Retry: 3 tentativas antes de desistir
         verify(contaPagarProxy, times(3)).listar(any(), any());
     }
 }

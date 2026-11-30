@@ -42,33 +42,6 @@ import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.github.resilience4j.retry.RetryRegistry;
 
-/**
- * Enunciado, secao 9: "indisponibilidade de um servico" - agora com o
- * Resilience4j DE VERDADE.
- *
- * Diferente dos outros testes, aqui a PessoaIntegracao e real (com o proxy
- * AOP do @Retry e do @CircuitBreaker). O que e simulado e so a interface
- * Feign PessoaProxy, ou seja, a chamada HTTP ao pessoa-service. Assim da
- * para provocar falhas de rede e contar quantas vezes o Feign foi chamado.
- *
- * Cenarios e resultados esperados:
- *  - falha de rede persistente: o Retry tenta 3 vezes (max-attempts=3) e o
- *    fallback lanca ServicoIndisponivelException (-> HTTP 503);
- *  - falha passageira: o Retry repete e a terceira tentativa da certo;
- *  - pessoa inexistente (404 do pessoa-service): NAO repete (1 chamada) e
- *    devolve RecursoNaoEncontradoException (-> HTTP 404);
- *  - falhas seguidas: o Circuit Breaker abre e a chamada seguinte falha na
- *    hora, sem nem chamar o pessoa-service.
- *
- * Configuracao sobrescrita SO nesta classe:
- *  - wait-duration do Retry em 10 ms (em producao 500 ms) para o teste
- *    nao ficar lento;
- *  - janela do Circuit Breaker com 4 chamadas, para abrir rapido, e
- *    60 s aberto, para nao voltar a HALF_OPEN no meio do teste;
- *  - banco H2 proprio: este contexto e diferente do dos outros testes, e
- *    com o mesmo banco o create-drop apagaria os dados deles.
- * Os demais valores (max-attempts=3, ignore-exceptions) sao os de producao.
- */
 @SpringBootTest
 @TestPropertySource(properties = {
         "spring.datasource.url=jdbc:h2:mem:conta_pagar_resiliencia;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE",
@@ -93,26 +66,20 @@ class ResilienciaPessoaIntegracaoTest {
 
     @BeforeEach
     void preparar() {
-        // O registro do Resilience4j e um singleton do contexto: sem o
-        // reset, um teste que abriu o circuito contaminaria o seguinte.
         circuito = circuitBreakerRegistry.circuitBreaker("pessoa-service");
         circuito.reset();
     }
 
-    // ------------------------------------------------------------- apoio
-
-    private static Request requisicao() {
+private static Request requisicao() {
         return Request.create(Request.HttpMethod.GET, "/api/pessoas/1", Map.of(),
                 null, StandardCharsets.UTF_8, null);
     }
 
-    /** O que o Feign lanca quando nao consegue conectar (servico fora do ar). */
     private static RetryableException falhaDeRede() {
         return new RetryableException(-1, "Connection refused: pessoa-service",
                 Request.HttpMethod.GET, (Long) null, requisicao());
     }
 
-    /** O que o Feign lanca quando o pessoa-service responde 404. */
     private static FeignException.NotFound naoEncontrado() {
         return new FeignException.NotFound("[404] pessoa nao encontrada", requisicao(), null, Map.of());
     }
@@ -122,9 +89,7 @@ class ResilienciaPessoaIntegracaoTest {
                 true, List.of("FORNECEDOR"));
     }
 
-    // ----------------------------------------------------------- testes
-
-    @Test
+@Test
     @DisplayName("a configuracao de producao do Retry foi carregada (3 tentativas, 404 nao repete)")
     void configuracaoDoRetryCarregada() {
         var config = retryRegistry.retry("pessoa-service").getRetryConfig();
@@ -192,9 +157,6 @@ class ResilienciaPessoaIntegracaoTest {
     void circuitoAbreEBloqueiaAsChamadas() {
         when(pessoaProxy.buscar(anyLong())).thenThrow(falhaDeRede());
 
-        // Chama ate o circuito abrir. Cada chamada pode registrar ate 3
-        // falhas no circuito (uma por tentativa do Retry), por isso o
-        // numero exato de chamadas nao e fixado - so o limite maximo.
         int chamadas = 0;
         while (circuito.getState() != CircuitBreaker.State.OPEN && chamadas < 10) {
             assertThatThrownBy(() -> pessoaIntegracao.buscar(1L))

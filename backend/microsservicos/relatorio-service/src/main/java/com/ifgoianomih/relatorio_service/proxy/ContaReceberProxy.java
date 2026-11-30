@@ -10,15 +10,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.ifgoianomih.relatorio_service.response.TituloResponse;
 
-/**
- * PADRAO PROXY - cliente Feign do conta-receber-service (Aula 11).
- *
- * Sem "url" na anotacao: o endereco vem do Eureka pelo nome. Parametro
- * nulo nao vai na URL, entao listar(null, null) devolve todos os titulos.
- *
- * Nao use esta interface direto: passe pela ContaReceberIntegracao, que
- * coloca Retry e Circuit Breaker em volta da chamada.
- */
 @FeignClient(name = "conta-receber-service")
 public interface ContaReceberProxy {
 

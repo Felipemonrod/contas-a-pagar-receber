@@ -4,12 +4,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/** DTOs das consultas financeiras consolidadas. */
 public final class RelatorioDtos {
 
     private RelatorioDtos() {}
 
-    /** Posicao financeira do periodo: o que entra, o que sai e o que sobra. */
     public record ResumoFinanceiroResponse(
             LocalDate de,
             LocalDate ate,
@@ -28,7 +26,6 @@ public final class RelatorioDtos {
             BigDecimal valorVencido) {
     }
 
-    /** Totais agrupados por categoria do plano de contas. */
     public record TotalPorCategoriaResponse(
             String codigo,
             String descricao,
@@ -36,7 +33,6 @@ public final class RelatorioDtos {
             BigDecimal totalAReceber) {
     }
 
-    /** Titulo vencido e ainda em aberto, com os dias de atraso. */
     public record TituloVencidoResponse(
             String origem,
             String numeroTitulo,

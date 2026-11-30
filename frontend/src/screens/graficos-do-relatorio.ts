@@ -1,24 +1,3 @@
-/**
- * Gráficos da tela de Relatórios.
- *
- * Cada gráfico responde a uma pergunta de quem administra o caixa:
- *
- *   composição    Quanto do que foi lançado já foi quitado, quanto ainda
- *                 vai vencer e quanto já está atrasado?
- *   categorias    Em quais categorias do plano de contas está o dinheiro
- *                 que sai e o que entra?
- *   atraso        Há quanto tempo os títulos vencidos estão em aberto?
- *                 (análise de envelhecimento, ou "aging", usada em cobrança:
- *                 quanto mais velho o atraso, menor a chance de receber)
- *
- * Os números vêm prontos de /api/relatorios. Aqui só se reorganizam os
- * valores para o desenho; nenhuma regra financeira é recalculada.
- *
- * Cada função devolve as opções do ECharts e uma "leitura": uma frase com a
- * conclusão principal, para o gráfico não ficar só como enfeite. Quando não
- * há o que desenhar, devolve `null` e a tela mostra o aviso de vazio.
- */
-
 import type { EChartsCoreOption } from 'echarts/core';
 import type { PosicaoApi, ResumoApi, TituloVencidoApi, TotalPorCategoriaApi } from '../api/tipos';
 import { displayValue } from '../data';
@@ -28,10 +7,6 @@ export type GraficoMontado = {
   leitura: string;
 };
 
-/**
- * Cores tiradas da paleta que a aplicação já usa (styles.css): o azul da
- * barra lateral, o ocre das pastas e o vermelho dos valores vencidos.
- */
 export const CORES = {
   aPagar: '#b98f59',
   aReceber: '#173652',
@@ -40,10 +15,8 @@ export const CORES = {
   vencido: '#850d16',
 };
 
-/** Quantas categorias aparecem por nome; o resto é somado em "Outras". */
 export const MAXIMO_DE_CATEGORIAS = 8;
 
-/** Faixas de atraso da análise de envelhecimento, em dias. */
 export const FAIXAS_DE_ATRASO = [
   { rotulo: '1 a 30 dias', ate: 30 },
   { rotulo: '31 a 60 dias', ate: 60 },
@@ -53,7 +26,6 @@ export const FAIXAS_DE_ATRASO = [
 
 const dinheiro = (valor: number) => displayValue(String(valor), 'money');
 
-/** Valor curto para o eixo: "R$ 12 mil" em vez de "R$ 12.000,00". */
 const dinheiroCurto = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
@@ -64,14 +36,8 @@ const dinheiroCurto = new Intl.NumberFormat('pt-BR', {
 const porcentagem = (parte: number, total: number) =>
   total > 0 ? `${Math.round((parte / total) * 100)}%` : '0%';
 
-/** Arredonda para centavos, evitando sobras como 0,30000000000000004. */
 const centavos = (valor: number) => Math.round(valor * 100) / 100;
 
-/**
- * Opções comuns aos três gráficos: fonte e cores do texto iguais às da
- * aplicação, dica em reais e sem animação (o relatório também é impresso,
- * e uma animação em andamento sairia pela metade no papel).
- */
 function base(): EChartsCoreOption {
   return {
     animation: false,
@@ -91,11 +57,6 @@ const eixoDeValores = {
   splitLine: { lineStyle: { color: '#dbdbdb' } },
 };
 
-// ---------------------------------------------------------------------------
-// Composição: quitado, a vencer e vencido
-// ---------------------------------------------------------------------------
-
-/** O que ainda está em aberto e não venceu. Nunca negativo. */
 function aVencer(posicao: PosicaoApi): number {
   return Math.max(0, centavos(posicao.saldoEmAberto - posicao.valorVencido));
 }
@@ -113,7 +74,7 @@ export function graficoDeComposicao(resumo: ResumoApi): GraficoMontado | null {
     data: valores,
   });
 
-  const opcoes: EChartsCoreOption = {
+const opcoes: EChartsCoreOption = {
     ...base(),
     grid: { top: 36, left: 8, right: 40, bottom: 8, containLabel: true },
     xAxis: eixoDeValores,
@@ -134,14 +95,6 @@ export function graficoDeComposicao(resumo: ResumoApi): GraficoMontado | null {
   return { opcoes, leitura };
 }
 
-// ---------------------------------------------------------------------------
-// Pagar e receber por categoria
-// ---------------------------------------------------------------------------
-
-/**
- * Deixa só as categorias com movimento, da maior para a menor, e junta as
- * menores em "Outras" para o gráfico continuar legível.
- */
 export function principaisCategorias(linhas: TotalPorCategoriaApi[]): TotalPorCategoriaApi[] {
   const comMovimento = linhas
     .filter(linha => linha.totalAPagar > 0 || linha.totalAReceber > 0)
@@ -162,7 +115,6 @@ export function principaisCategorias(linhas: TotalPorCategoriaApi[]): TotalPorCa
   return [...principais, outras];
 }
 
-/** A categoria de maior valor em um dos lados, com sua fatia do total. */
 function maiorDoLado(
   linhas: TotalPorCategoriaApi[],
   campo: 'totalAPagar' | 'totalAReceber',
@@ -180,7 +132,9 @@ export function graficoPorCategoria(linhas: TotalPorCategoriaApi[]): GraficoMont
   const rotulo = (linha: TotalPorCategoriaApi) =>
     linha.codigo ? `${linha.codigo} ${linha.descricao}` : linha.descricao;
 
-  const opcoes: EChartsCoreOption = {
+
+  
+const opcoes: EChartsCoreOption = {
     ...base(),
     grid: { top: 36, left: 8, right: 40, bottom: 8, containLabel: true },
     xAxis: eixoDeValores,
@@ -190,15 +144,12 @@ export function graficoPorCategoria(linhas: TotalPorCategoriaApi[]): GraficoMont
       data: categorias.map(rotulo),
       axisLabel: { width: 180, overflow: 'truncate' },
     },
-    // Empilhadas: quase toda categoria é só de despesa ou só de receita, e
-    // lado a lado sobraria um espaço vazio no lugar da barra de valor zero.
     series: [
       { name: 'A pagar', type: 'bar', stack: 'categoria', barWidth: 18, itemStyle: { color: CORES.aPagar }, data: categorias.map(l => l.totalAPagar) },
       { name: 'A receber', type: 'bar', stack: 'categoria', barWidth: 18, itemStyle: { color: CORES.aReceber }, data: categorias.map(l => l.totalAReceber) },
     ],
   };
 
-  // A leitura usa todas as linhas, não só as que couberam no gráfico.
   const despesa = maiorDoLado(linhas, 'totalAPagar');
   const receita = maiorDoLado(linhas, 'totalAReceber');
   const frases = [
@@ -209,21 +160,14 @@ export function graficoPorCategoria(linhas: TotalPorCategoriaApi[]): GraficoMont
   return { opcoes, leitura: frases.join(' ') };
 }
 
-/** Altura que dá espaço para cada categoria, sem espremer as barras. */
 export function alturaPorCategoria(quantidade: number): number {
   return Math.max(200, 60 + quantidade * 42);
 }
 
-// ---------------------------------------------------------------------------
-// Envelhecimento da inadimplência
-// ---------------------------------------------------------------------------
-
-/** Índice da faixa de atraso em que o título cai. */
 function faixaDe(diasAtraso: number): number {
   return FAIXAS_DE_ATRASO.findIndex(faixa => diasAtraso <= faixa.ate);
 }
 
-/** Soma o saldo devedor de cada lado do caixa por faixa de atraso. */
 export function saldoPorFaixa(titulos: TituloVencidoApi[]) {
   const aPagar = FAIXAS_DE_ATRASO.map(() => 0);
   const aReceber = FAIXAS_DE_ATRASO.map(() => 0);
@@ -250,7 +194,6 @@ export function graficoDeAtraso(titulos: TituloVencidoApi[]): GraficoMontado | n
     ],
   };
 
-  // A última faixa é a de recuperação mais difícil; é ela que a leitura destaca.
   const ultima = FAIXAS_DE_ATRASO.length - 1;
   const totalAReceber = aReceber.reduce((soma, v) => soma + v, 0);
   const totalAPagar = aPagar.reduce((soma, v) => soma + v, 0);
@@ -262,7 +205,6 @@ export function graficoDeAtraso(titulos: TituloVencidoApi[]): GraficoMontado | n
   return { opcoes, leitura: frases.join(' ') };
 }
 
-/** Frase sobre a parte de um lado vencida há mais de 90 dias. */
 function leituraDoLado(lado: string, maisDe90: number, total: number): string | null {
   if (total <= 0) return null;
   if (maisDe90 <= 0) return `Nenhum saldo vencido ${lado} passa de 90 dias de atraso.`;

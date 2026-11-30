@@ -20,13 +20,6 @@ import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 
-/**
- * Agencia bancaria. Equivale a Agencia.db do livro (cap. 5, p. 78).
- *
- * No livro a chave era so o numero da agencia, o que impediria duas
- * agencias de mesmo numero em bancos diferentes. Aqui a unicidade e por
- * (banco, numero).
- */
 @Entity
 @Table(name = "agencia",
        uniqueConstraints = @UniqueConstraint(

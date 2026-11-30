@@ -18,14 +18,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
-/**
- * Portado do monolito sem alterar cenarios nem asserts.
- *
- * Cenario:
- * Consulta de pessoas. Os casos aqui vieram de defeitos relatados pelo
- * front-end: os filtros de nome e papel se excluiam, e a ordem de
- * telefones e enderecos variava entre leituras.
- */
 @SpringBootTest
 @Transactional
 @DisplayName("Consulta de pessoas")
@@ -39,11 +31,6 @@ class PessoaConsultaTest {
     void preparar() throws Exception {
         mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
 
-        // O prefixo ZZC isola esta classe: outras deixam registros no mesmo
-        // banco em memoria, e contar o total nao seria confiavel.
-        //
-        // "Fornecedor" aparece de proposito no nome de uma pessoa que e
-        // CLIENTE - era exatamente esse o caso que expunha o defeito.
         criar("""
                 { "nome": "ZZC Fornecedor Puro Ltda", "documento": "90.111.111/0001-11",
                   "papeis": ["FORNECEDOR"] }
@@ -76,7 +63,6 @@ class PessoaConsultaTest {
     @Test
     @DisplayName("nome e papel se combinam, em vez de um excluir o outro")
     void filtrosCombinam() throws Exception {
-        // "ZZC Fornecedor" casa com duas pessoas pelo nome, mas so uma e CLIENTE
         mvc.perform(get("/api/pessoas")
                         .param("papel", "CLIENTE").param("nome", "ZZC Cliente Fornecedor"))
                 .andExpect(status().isOk())
@@ -87,12 +73,10 @@ class PessoaConsultaTest {
     @Test
     @DisplayName("o filtro por papel exclui quem nao o tem")
     void papelFiltraDeVerdade() throws Exception {
-        // Das tres pessoas criadas aqui, duas sao FORNECEDOR
         mvc.perform(get("/api/pessoas").param("papel", "FORNECEDOR").param("nome", "ZZC"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)));
 
-        // E uma e CLIENTE e FORNECEDOR ao mesmo tempo
         mvc.perform(get("/api/pessoas").param("papel", "CLIENTE").param("nome", "ZZC"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)));

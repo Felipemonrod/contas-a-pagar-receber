@@ -9,7 +9,6 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Tabela de dominio: guarda o codigo e a descricao usados pelo sistema. */
 @Entity
 @Table(name = "papel")
 @Getter

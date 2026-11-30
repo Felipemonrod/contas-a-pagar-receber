@@ -1,16 +1,3 @@
-/**
- * Tela de Clientes e de Fornecedores, ligada a /api/pessoas.
- *
- * As duas telas sao o mesmo componente porque na API sao a mesma entidade:
- * existe uma unica Pessoa, e "cliente" e "fornecedor" sao papeis dela. O que
- * muda entre as duas e so o papel usado no filtro e na gravacao.
- *
- * Fluxo de dados:
- *
- *   /api/pessoas  ->  src/api/pessoas.ts  ->  adapter  ->  esta tela
- *   (JSON da API)     (tipos do contrato)    (traducao)    (nomes do livro)
- */
-
 import { useState } from 'react';
 import { Button, DataTable, Modal } from '../components';
 import { RecordForm } from '../RecordForm';
@@ -27,7 +14,6 @@ import { pessoaParaRegistro, registroParaPessoa } from '../adapters/pessoas';
 import type { Papel, PessoaApi } from '../api/tipos';
 import { Carregando, Erro, Vazio } from '../ui/estados';
 
-/** Qual janela esta aberta sobre a tela. `null` quando nenhuma. */
 type Janela =
   | { tipo: 'incluir' }
   | { tipo: 'editar'; registro: RecordData; pessoa: PessoaApi }
@@ -40,19 +26,13 @@ export function PessoasScreen({
   papel,
   onAviso,
 }: {
-  /** Tela correspondente em `screens`: 'clientes' ou 'fornecedores'. */
   entity: Entity;
-  /** Papel filtrado nesta tela. */
   papel: Papel;
-  /** Mostra um aviso curto na barra inferior da aplicacao. */
   onAviso: (mensagem: string) => void;
 }) {
   const config = screens[entity];
 
-  // Texto já confirmado na janela "Localizar". Vai para a API no parametro
-  // `nome`, e nao filtra no navegador, para buscar em todos os registros.
   const [busca, setBusca] = useState('');
-  // Texto sendo digitado dentro da janela, antes de confirmar.
   const [buscaDigitada, setBuscaDigitada] = useState('');
   const [janela, setJanela] = useState<Janela>(null);
   const [selecionado, setSelecionado] = useState<string>();
@@ -60,11 +40,9 @@ export function PessoasScreen({
   const [salvando, setSalvando] = useState(false);
   const [erroDoFormulario, setErroDoFormulario] = useState<unknown>('');
 
-  // A chave descreve a busca: quando ela muda, o hook consulta a API de novo.
   const recurso = useRecurso(() => listarPessoas(papel, busca), `pessoas:${papel}:${busca}`);
   const pessoas = recurso.dados ?? [];
 
-  // Aqui o formato da API passa a ser o formato que as telas do livro usam.
   const linhas = pessoas.map(pessoa => pessoaParaRegistro(pessoa, papel));
   const visiveis =
     ordem === 'alfabetica'
@@ -73,7 +51,6 @@ export function PessoasScreen({
         )
       : linhas;
 
-  /** Abre o formulario de edicao do registro selecionado. */
   function abrirEdicao(id = selecionado) {
     const registro = linhas.find(linha => linha.id === id);
     const pessoa = pessoas.find(item => String(item.id) === id);
@@ -85,7 +62,6 @@ export function PessoasScreen({
     setJanela({ tipo: 'editar', registro, pessoa });
   }
 
-  /** Traduz o clique de um botao da barra de acoes numa acao da tela. */
   function acionar(rotulo: string) {
     if (rotulo === 'Editar') return abrirEdicao();
     if (rotulo === 'Inativar') {
@@ -109,12 +85,6 @@ export function PessoasScreen({
     setJanela({ tipo: 'incluir' });
   }
 
-  /**
-   * Grava o formulario na API.
-   *
-   * Erro de regra de negocio (422) ou de validacao (400) nao fecha a janela:
-   * a mensagem da API aparece dentro do formulario para o usuario corrigir.
-   */
   async function gravar(valores: Record<string, string>) {
     if (!janela || (janela.tipo !== 'incluir' && janela.tipo !== 'editar')) return;
     const editando = janela.tipo === 'editar' ? janela.pessoa : undefined;
@@ -138,11 +108,6 @@ export function PessoasScreen({
     }
   }
 
-  /**
-   * Inativa a pessoa. A API não exclui (regra RN13): o histórico de títulos
-   * depende dela continuar existindo, então ela some das listas mas o
-   * registro permanece no banco.
-   */
   async function inativar(pessoa: PessoaApi) {
     setSalvando(true);
     try {
@@ -159,7 +124,6 @@ export function PessoasScreen({
     }
   }
 
-  /** Decide o que aparece no lugar da tabela conforme o estado da requisicao. */
   function conteudo() {
     if (recurso.carregando) return <Carregando mensagem={`Carregando ${config.heading.toLowerCase()}…`} />;
     if (recurso.erro) return <Erro mensagem={recurso.erro} onTentarNovamente={recurso.recarregar} />;
@@ -221,7 +185,6 @@ export function PessoasScreen({
       {janela?.tipo === 'inativar' && (
         <Modal title="Inativar Registro" compact onClose={() => setJanela(null)}>
           <div className="form-body">
-            {/* A API nao exclui pessoa: o historico de titulos depende dela. */}
             <p>
               Confirma a inativação deste registro? Ele não é excluído, porque os títulos já
               lançados dependem dele.

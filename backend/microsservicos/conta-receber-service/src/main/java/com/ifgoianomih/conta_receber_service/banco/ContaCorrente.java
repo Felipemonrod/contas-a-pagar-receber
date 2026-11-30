@@ -15,14 +15,6 @@ import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 
-/**
- * Conta corrente. Equivale a ContaCorrente.db do livro (cap. 5, p. 76),
- * que tinha numero, banco, agencia, limite e tipo.
- *
- * Aqui aponta para a agencia, que ja conhece o banco - evita a
- * inconsistencia de uma conta apontar para um banco diferente do da
- * sua agencia.
- */
 @Entity
 @Table(name = "conta_corrente",
        uniqueConstraints = @UniqueConstraint(
@@ -42,18 +34,15 @@ public class ContaCorrente {
     @Column(nullable = false, length = 15)
     private String numero;
 
-    /** CORRENTE, POUPANCA, INVESTIMENTO. */
     @Column(nullable = false, length = 20)
     private String tipo = "CORRENTE";
 
-    /** Limite de credito acordado com o banco. */
     @Column(nullable = false, precision = 14, scale = 2)
     private BigDecimal limite = BigDecimal.ZERO;
 
     @Column(nullable = false)
     private Boolean ativa = true;
 
-    /** Identificacao completa, como aparece nas telas: 341 / 1234 / 56789-0 */
     public String identificacao() {
         return "%s / %s / %s".formatted(agencia.getBanco().getCodigo(), agencia.getNumero(), numero);
     }

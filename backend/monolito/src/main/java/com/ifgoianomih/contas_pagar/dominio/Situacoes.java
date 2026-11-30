@@ -1,6 +1,5 @@
 package com.ifgoianomih.contas_pagar.dominio;
 
-/** Codigos das situacoes carregadas pela migration V2. */
 public final class Situacoes {
 
     public static final String ABERTA = "ABERTA";

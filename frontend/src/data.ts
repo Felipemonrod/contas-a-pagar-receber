@@ -1,23 +1,5 @@
-/**
- * Configuração das telas e os dados de exemplo guardados no navegador.
- *
- * Este arquivo descreve COMO cada tela se apresenta — título, colunas da
- * tabela, botões da barra de ações — usando o vocabulário do livro
- * ("Registro", "Cliente"). Ele não sabe nada sobre a API: a tradução
- * para os nomes do contrato acontece em `src/adapters/`.
- *
- * Não guarda dados: os registros vêm todos da API. Até a integração
- * terminar havia aqui exemplos do Figma e a gravação no `localStorage`,
- * que saíram quando a última tela passou a consumir o servidor.
- */
 import formLayouts from './form-layouts.json';
 
-/**
- * As pastas do menu lateral, na ordem em que aparecem.
- *
- * Cada item é um par [rota, rótulo]: a rota vira o endereço `#/rota`, e o
- * rótulo é o texto da etiqueta azul.
- */
 export const groups = [
   {
     title: 'CADASTRO',
@@ -56,47 +38,24 @@ export const groups = [
   },
 ] as const;
 
-/**
- * As telas de cadastro. Os nomes saem das chaves de `form-layouts.json`,
- * então declarar um formulário lá já cria a tela correspondente aqui.
- */
 export type Entity = keyof typeof formLayouts;
 
-/** Tudo que a navegação por hash aceita: as telas, o menu e os relatórios. */
 export type Route = Entity | 'inicio' | 'relatorios';
 
-/**
- * Uma linha de tela.
- *
- * Todos os valores são texto, inclusive datas e dinheiro, porque é assim que
- * saem dos campos do formulário. A conversão para número e data acontece no
- * adapter, na fronteira com a API.
- */
 export type RecordData = { id: string; [key: string]: string };
 
-/** Uma coluna da tabela. `format` decide como o valor é exibido. */
 export type Column = { key: string; label: string; width?: number; format?: 'money' | 'date' };
 
-/** Tudo que uma tela precisa para se desenhar. */
 export type ScreenConfig = {
-  /** Título da janela e da aba do navegador. */
   title: string;
-  /** Cabeçalho mostrado dentro da tela. */
   heading: string;
   description: string;
-  /** Título da janela de inclusão e edição. */
   modal: string;
-  /** Botões da barra de ações, na ordem; o primeiro é o destacado. */
   actions: string[];
   columns: Column[];
-  /** Campo que identifica o registro, exigido no formulário. */
   primary: string;
 };
 
-/**
- * Atalho para declarar uma coluna.
- * Por padrão o rótulo exibido é a própria chave do campo.
- */
 const col = (key: string, width?: number, label = key, format?: Column['format']): Column => ({
   key,
   label,
@@ -283,19 +242,13 @@ export const screens: Record<Entity, ScreenConfig> = {
   },
 };
 
-/** Confere se um texto é o nome de uma tela de cadastro. */
 export const isEntity = (value: string): value is Entity => Object.hasOwn(screens, value);
 
-/** Lê a rota a partir do endereço, caindo no menu quando não reconhece. */
 export function routeFromHash(): Route {
   const valor = window.location.hash.replace(/^#\/?/, '');
   return isEntity(valor) || valor === 'relatorios' ? valor : 'inicio';
 }
 
-/**
- * Formata um valor para exibição na tabela, conforme o tipo da coluna.
- * Campo vazio vira travessão, para a tabela não ficar com buracos.
- */
 export function displayValue(value: string | undefined, format?: Column['format']): string {
   if (!value) return '–';
 
@@ -305,7 +258,6 @@ export function displayValue(value: string | undefined, format?: Column['format'
     );
   }
 
-  // A API usa yyyy-MM-dd; a tela mostra dd/MM/yyyy.
   if (format === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return value.split('-').reverse().join('/');
   }
@@ -313,10 +265,6 @@ export function displayValue(value: string | undefined, format?: Column['format'
   return value;
 }
 
-/**
- * Tira acentos e maiúsculas de um texto, para a busca não distinguir
- * "Goiás" de "goias".
- */
 export function normalize(value: string) {
   return value
     .normalize('NFD')

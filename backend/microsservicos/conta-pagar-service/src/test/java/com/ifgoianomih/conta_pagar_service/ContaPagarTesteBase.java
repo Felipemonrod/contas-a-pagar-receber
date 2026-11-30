@@ -22,29 +22,6 @@ import com.ifgoianomih.conta_pagar_service.shared.exception.RecursoNaoEncontrado
 
 import tools.jackson.databind.ObjectMapper;
 
-/**
- * Base dos testes de integracao do conta-pagar-service.
- *
- * Pessoa e plano de contas moram em outros microsservicos. Aqui as duas
- * integracoes (PessoaIntegracao e PlanoContaIntegracao) sao substituidas
- * por mocks, que devolvem o mesmo que o pessoa-service e o
- * plano-conta-service devolveriam. Todo o resto - controller, service,
- * repositorio, JPA e H2 - e real.
- *
- * Como todas as classes filhas declaram os mesmos @MockitoBean, o Spring
- * reaproveita um unico contexto entre elas.
- *
- * Os mocks sao zerados depois de cada teste, por isso os retornos sao
- * configurados em @BeforeEach (e nao em @BeforeAll).
- *
- * Dados simulados (espelham o data.sql do monolito):
- *   pessoas: 1 Greensoft (FORNECEDOR), 2 Cliente Puro SA (CLIENTE),
- *            3 Fornecedor A Ltda, 4 Fornecedor B Ltda (FORNECEDOR);
- *            qualquer outro id -> 404 do pessoa-service.
- *   plano:   4 "21 PASSIVO CIRCULANTE" (consolidada),
- *            10 Energia Eletrica, 11 Agua, 13 Condominio (analiticas);
- *            qualquer outro id -> 404 do plano-conta-service.
- */
 @SpringBootTest
 public abstract class ContaPagarTesteBase {
 
@@ -69,8 +46,6 @@ public abstract class ContaPagarTesteBase {
     }
 
     private void simularPessoaService() {
-        // Primeiro a regra geral (id desconhecido -> 404), depois os
-        // cadastros conhecidos, que tem precedencia.
         doAnswer(inv -> { throw new RecursoNaoEncontradoException("Pessoa", inv.getArgument(0)); })
                 .when(pessoaIntegracao).buscar(anyLong());
 

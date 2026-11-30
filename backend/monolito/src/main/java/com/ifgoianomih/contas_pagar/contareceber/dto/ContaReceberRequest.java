@@ -10,16 +10,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/**
- * PADRAO DTO (Data Transfer Object).
- *
- * Separa o que a API recebe do que o banco armazena. Sem isso, a entidade
- * ficaria exposta na API e qualquer mudanca no banco quebraria o contrato
- * com o cliente.
- *
- * As anotacoes de validacao sao verificadas antes de o metodo do controller
- * ser executado.
- */
 public record ContaReceberRequest(
 
         @NotBlank(message = "O numero do titulo e obrigatorio")
@@ -51,7 +41,6 @@ public record ContaReceberRequest(
         @Size(max = 255)
         String observacao,
 
-        /** Rateio entre categorias. Se vier vazio, a conta fica sem rateio. */
         @Valid
         List<RateioRecebimentoRequest> rateios) {
 }

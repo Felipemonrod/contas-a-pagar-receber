@@ -16,13 +16,6 @@ import com.ifgoianomih.conta_receber_service.banco.BancoDtos.ContaCorrenteRespon
 import com.ifgoianomih.conta_receber_service.shared.exception.NegocioException;
 import com.ifgoianomih.conta_receber_service.shared.exception.RecursoNaoEncontradoException;
 
-/**
- * Cadastro bancario (livro, cap. 9).
- *
- * Cuida dos tres niveis da cadeia - banco, agencia e conta corrente -
- * num service so, porque na pratica eles sao sempre manipulados juntos:
- * a tela do livro trata os tres no mesmo formulario.
- */
 @Service
 @Transactional(readOnly = true)
 public class BancoService {
@@ -39,16 +32,13 @@ public class BancoService {
         this.contaRepository = contaRepository;
     }
 
-    // ------------------------------------------------------------ banco
-
-    public List<BancoResponse> listarBancos(String nome) {
+public List<BancoResponse> listarBancos(String nome) {
         List<Banco> bancos = (nome != null && !nome.isBlank())
                 ? bancoRepository.findByNomeContainingIgnoreCaseOrderByCodigo(nome)
                 : bancoRepository.findAllByOrderByCodigo();
         return bancos.stream().map(this::paraResposta).toList();
     }
 
-    /** Lista plana, para preencher combos. */
     public List<BancoItemResponse> listarBancosParaSelecao() {
         return bancoRepository.findAllByOrderByCodigo().stream()
                 .map(b -> new BancoItemResponse(b.getId(), b.getCodigo(), b.getNome()))
@@ -96,9 +86,7 @@ public class BancoService {
         bancoRepository.delete(banco);
     }
 
-    // ---------------------------------------------------------- agencia
-
-    public List<AgenciaResponse> listarAgencias(Long bancoId) {
+public List<AgenciaResponse> listarAgencias(Long bancoId) {
         List<Agencia> agencias = bancoId != null
                 ? agenciaRepository.findByBancoIdOrderByNumero(bancoId)
                 : agenciaRepository.findAll();
@@ -166,16 +154,13 @@ public class BancoService {
         agencia.setEmail(req.email());
     }
 
-    // --------------------------------------------------- conta corrente
-
-    public List<ContaCorrenteResponse> listarContas(Long agenciaId) {
+public List<ContaCorrenteResponse> listarContas(Long agenciaId) {
         List<ContaCorrente> contas = agenciaId != null
                 ? contaRepository.findByAgenciaIdOrderByNumero(agenciaId)
                 : contaRepository.findAll();
         return contas.stream().map(this::paraResposta).toList();
     }
 
-    /** Somente as contas ativas, para preencher combos. */
     public List<ContaCorrenteResponse> listarContasAtivas() {
         return contaRepository.findByAtivaTrueOrderByNumero().stream()
                 .map(this::paraResposta).toList();
@@ -224,7 +209,6 @@ public class BancoService {
         return paraResposta(contaRepository.save(conta));
     }
 
-    /** Desativa em vez de excluir: cheques pre-datados dependem da conta. */
     @Transactional
     public ContaCorrenteResponse desativarConta(Long id) {
         ContaCorrente conta = carregarConta(id);
@@ -232,9 +216,7 @@ public class BancoService {
         return paraResposta(contaRepository.save(conta));
     }
 
-    // ------------------------------------------------------------ apoio
-
-    private Banco carregarBanco(Long id) {
+private Banco carregarBanco(Long id) {
         return bancoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Banco", id));
     }

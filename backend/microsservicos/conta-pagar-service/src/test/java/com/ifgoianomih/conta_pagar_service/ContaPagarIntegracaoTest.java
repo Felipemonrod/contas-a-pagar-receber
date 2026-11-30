@@ -19,25 +19,6 @@ import org.springframework.http.MediaType;
 
 import tools.jackson.databind.JsonNode;
 
-/**
- * Portado do monolito. Teste de integracao: sobe o contexto inteiro e
- * exercita a API de ponta a ponta contra um banco H2 real, passando por
- * controller, service, repositorio e JPA.
- *
- * Cenario: fluxo completo de contas a pagar - validar, lancar titulo,
- * simular, pagar parcial, quitar e consultar. Os metodos rodam em ordem
- * porque cada passo depende do anterior.
- *
- * O que mudou em relacao ao monolito:
- *  - o fornecedor (id 1) e o cliente (id 2) nao sao cadastrados aqui: vem
- *    do mock do pessoa-service (ContaPagarTesteBase). Os testes de cadastro
- *    de pessoa, documento duplicado e RN13 foram para o pessoa-service
- *    (PessoaCadastroTest);
- *  - "plano de contas em arvore" e "relatorio de resumo" nao existem neste
- *    servico (moram no plano-conta-service e no relatorio) e nao foram
- *    portados.
- * Os demais cenarios e asserts sao os mesmos.
- */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @DisplayName("Integracao - fluxo completo de contas a pagar")
 class ContaPagarIntegracaoTest extends ContaPagarTesteBase {
@@ -46,13 +27,6 @@ class ContaPagarIntegracaoTest extends ContaPagarTesteBase {
     private static final Long clienteId = CLIENTE_PURO;
     private static Long tituloId;
 
-    /**
-     * Compara um valor monetario do JSON.
-     *
-     * Nao da para usar matchers numericos direto: o Jackson serializa 0 como
-     * Integer e 950.00 como Double, e o matcher quebra com ClassCastException
-     * conforme o valor. Comparar como BigDecimal resolve nos dois casos.
-     */
     private void assertValor(String corpoJson, String campo, String esperado) {
         JsonNode no = json.readTree(corpoJson);
         for (String parte : campo.split("[.]")) {
@@ -63,9 +37,7 @@ class ContaPagarIntegracaoTest extends ContaPagarTesteBase {
                 .isEqualByComparingTo(esperado);
     }
 
-    // ------------------------------------------------------------ validacoes
-
-    @Test
+@Test
     @Order(5)
     @DisplayName("campos obrigatorios ausentes resultam em 400 com a lista de campos")
     void camposObrigatorios() throws Exception {
@@ -123,9 +95,7 @@ class ContaPagarIntegracaoTest extends ContaPagarTesteBase {
                 .andExpect(jsonPath("$.mensagem", containsString("difere do valor")));
     }
 
-    // ------------------------------------------------- lancamento e quitacao
-
-    @Test
+@Test
     @Order(10)
     @DisplayName("lanca titulo de R$ 1.000,00 rateado em duas categorias")
     void lancarTitulo() throws Exception {
@@ -142,7 +112,6 @@ class ContaPagarIntegracaoTest extends ContaPagarTesteBase {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.situacao", is("ABERTA")))
                 .andExpect(jsonPath("$.rateios", hasSize(2)))
-                // Novo no microsservico: nome e rotulo copiados dos outros servicos
                 .andExpect(jsonPath("$.pessoaNome", is("Greensoft Informatica Ltda")))
                 .andExpect(jsonPath("$.rateios[0].categoria", is("21.03 - Energia Eletrica")))
                 .andReturn().getResponse().getContentAsString();
@@ -155,7 +124,6 @@ class ContaPagarIntegracaoTest extends ContaPagarTesteBase {
     @Order(11)
     @DisplayName("RN05 - simulacao reflete desconto, nada ou juros conforme a data")
     void rn05SimulacaoNasTresFaixas() throws Exception {
-        // dentro da validade do desconto
         String dentro = mvc.perform(get("/api/contas-pagar/{id}/simulacao", tituloId)
                         .param("data", "2026-10-03"))
                 .andExpect(status().isOk())
@@ -163,7 +131,6 @@ class ContaPagarIntegracaoTest extends ContaPagarTesteBase {
         assertValor(dentro, "descontoAplicado", "50.00");
         assertValor(dentro, "valorDevido", "950.00");
 
-        // depois da validade, antes do vencimento
         String meio = mvc.perform(get("/api/contas-pagar/{id}/simulacao", tituloId)
                         .param("data", "2026-10-08"))
                 .andReturn().getResponse().getContentAsString();
@@ -171,7 +138,6 @@ class ContaPagarIntegracaoTest extends ContaPagarTesteBase {
         assertValor(meio, "acrescimoAplicado", "0");
         assertValor(meio, "valorDevido", "1000.00");
 
-        // 15 dias de atraso x 2,00
         String atrasado = mvc.perform(get("/api/contas-pagar/{id}/simulacao", tituloId)
                         .param("data", "2026-10-25"))
                 .andReturn().getResponse().getContentAsString();
@@ -265,9 +231,7 @@ class ContaPagarIntegracaoTest extends ContaPagarTesteBase {
                 .andExpect(jsonPath("$.pagamentos", hasSize(2)));
     }
 
-    // ------------------------------------------------------------- consultas
-
-    @Test
+@Test
     @Order(17)
     @DisplayName("consulta por periodo e situacao devolve apenas o que casa")
     void consultaComFiltros() throws Exception {

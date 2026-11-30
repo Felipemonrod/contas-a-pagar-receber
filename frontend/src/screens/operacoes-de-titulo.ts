@@ -1,14 +1,3 @@
-/**
- * Liga cada lado do caixa as suas chamadas de API.
- *
- * A `TitulosScreen` nao importa nenhum modulo de API diretamente: recebe
- * estas funcoes prontas. E o que permite a mesma tela servir Pagamentos e
- * Recebimentos, e o que torna fácil testá-la.
- *
- * Cada funcao devolve o titulo ja na forma comum `Titulo`, convertido pelo
- * adapter — a tela nunca vê `totalPago` nem `totalRecebido`.
- */
-
 import {
   atualizarContaPagar,
   criarContaPagar,
@@ -28,7 +17,6 @@ import {
 import { dePagar, deReceber } from '../adapters/titulos';
 import type { OperacoesDeTitulo } from './TitulosScreen';
 
-/** Contas a pagar: a quitacao se chama "pagamento". */
 export const OPERACOES_A_PAGAR: OperacoesDeTitulo = {
   listar: async () => (await listarContasPagar()).map(dePagar),
   criar: async corpo => dePagar(await criarContaPagar(corpo)),
@@ -45,7 +33,6 @@ export const OPERACOES_A_PAGAR: OperacoesDeTitulo = {
     ),
 };
 
-/** Contas a receber: a quitacao se chama "recebimento". */
 export const OPERACOES_A_RECEBER: OperacoesDeTitulo = {
   listar: async () => (await listarContasReceber()).map(deReceber),
   criar: async corpo => deReceber(await criarContaReceber(corpo)),

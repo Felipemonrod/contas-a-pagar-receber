@@ -43,16 +43,6 @@ import com.ifgoianomih.conta_pagar_service.shared.exception.NegocioException;
 import com.ifgoianomih.conta_pagar_service.shared.exception.RecursoNaoEncontradoException;
 import com.ifgoianomih.conta_pagar_service.shared.exception.ServicoIndisponivelException;
 
-/**
- * Portado do monolito. Cenario: regras de negocio do lancamento e da
- * quitacao, com os repositorios simulados. Sem banco e sem contexto
- * Spring: o alvo aqui e a regra.
- *
- * No monolito pessoa e plano de contas vinham de repositorios locais; no
- * microsservico vem do pessoa-service e do plano-conta-service, entao os
- * mocks passam a ser PessoaIntegracao e PlanoContaIntegracao, devolvendo
- * PessoaResponse e PlanoContaResponse. Cenarios e asserts sao os mesmos.
- */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 @DisplayName("ContaPagarService - regras de negocio")
@@ -103,10 +93,7 @@ class ContaPagarServiceTest {
                 .thenAnswer(invocacao -> invocacao.getArgument(0));
     }
 
-    // ---------------------------------------------------------------- apoio
-
-    /** O que o pessoa-service devolveria para esta pessoa. */
-    private PessoaResponse pessoaCom(Long id, String nome, String... papeis) {
+private PessoaResponse pessoaCom(Long id, String nome, String... papeis) {
         return new PessoaResponse(id, nome, "doc-" + id, true, List.of(papeis));
     }
 
@@ -123,7 +110,6 @@ class ContaPagarServiceTest {
         return s;
     }
 
-    /** O que o plano-conta-service devolveria para esta categoria. */
     private PlanoContaResponse planoConta(Long id, String codigo, String descricao, boolean consolidada) {
         return new PlanoContaResponse(id, codigo, descricao, consolidada);
     }
@@ -135,9 +121,7 @@ class ContaPagarServiceTest {
                 null, rateios);
     }
 
-    // ------------------------------------------------------------ lancamento
-
-    @Test
+@Test
     @DisplayName("lanca o titulo quando tudo esta valido")
     void lancamentoValido() {
         var resposta = service.lancar(pedido(1L, "1000.00",
@@ -218,7 +202,6 @@ class ContaPagarServiceTest {
     @Test
     @DisplayName("pessoa inexistente resulta em 404, nao em erro de regra")
     void pessoaInexistente() {
-        // O pessoa-service respondeu 404; a integracao traduz para esta excecao.
         when(pessoaIntegracao.buscar(99L)).thenThrow(new RecursoNaoEncontradoException("Pessoa", 99L));
 
         assertThatThrownBy(() -> service.lancar(pedido(99L, "100.00", null)))
@@ -263,9 +246,7 @@ class ContaPagarServiceTest {
         verify(contaRepository, never()).save(any());
     }
 
-    // -------------------------------------------------------------- quitacao
-
-    private ContaPagar tituloEmAberto() {
+private ContaPagar tituloEmAberto() {
         ContaPagar conta = new ContaPagar();
         conta.setId(1L);
         conta.setNumeroTitulo("DUP-001");
@@ -317,7 +298,6 @@ class ContaPagarServiceTest {
         var resposta = service.quitar(1L,
                 new QuitacaoRequest(LocalDate.of(2026, 10, 25), "PIX", null, null));
 
-        // 15 dias de atraso x 2,00 = 30,00 acima do valor
         assertThat(resposta.totalPago()).isEqualByComparingTo("1030.00");
         assertThat(resposta.situacao()).isEqualTo(Situacoes.PAGA);
     }
@@ -383,9 +363,7 @@ class ContaPagarServiceTest {
                 .hasMessageContaining("Forma de pagamento invalida");
     }
 
-    // ---------------------------------------------------- alteracao e cancelamento
-
-    @Test
+@Test
     @DisplayName("RN11 - recusa alterar titulo que ja tem pagamento")
     void rn11AlterarComPagamento() {
         ContaPagar conta = tituloEmAberto();

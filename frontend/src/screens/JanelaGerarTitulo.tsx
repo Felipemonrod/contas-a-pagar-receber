@@ -1,11 +1,3 @@
-/**
- * Janela que converte uma despesa prevista num título a pagar.
- *
- * A despesa guarda só a previsão ("uns R$ 150 de luz em dezembro"). Quando
- * a fatura chega, o valor real e o número do título só então são
- * conhecidos — é a regra RN03 do back-end —, e é isso que esta janela pede.
- */
-
 import { useState } from 'react';
 import { Button, Modal } from '../components';
 import { gerarTitulo } from '../api/despesas';
@@ -15,7 +7,6 @@ import { TIPOS_DE_TITULO, rotuloParaTipo } from '../adapters/titulos';
 import { acharPessoaPorNome } from '../adapters/titulos';
 import type { DespesaApi, PessoaApi } from '../api/tipos';
 
-/** Data de hoje no formato `yyyy-MM-dd`. */
 function hoje(): string {
   return new Date().toLocaleDateString('sv-SE');
 }
@@ -27,14 +18,12 @@ export function JanelaGerarTitulo({
   onGerado,
 }: {
   despesa: DespesaApi;
-  /** Fornecedores carregados da API, para escolher quem emitiu a fatura. */
   fornecedores: PessoaApi[];
   onFechar: () => void;
   onGerado: (mensagem: string) => void;
 }) {
   const [fornecedor, setFornecedor] = useState('');
   const [numeroTitulo, setNumeroTitulo] = useState('');
-  // Começa com o previsto, que costuma ser perto do valor real da fatura.
   const [valor, setValor] = useState(String(despesa.valorPrevisto));
   const [emissao, setEmissao] = useState(hoje());
   const [vencimento, setVencimento] = useState(despesa.previsaoPagamento);
@@ -42,7 +31,6 @@ export function JanelaGerarTitulo({
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
 
-  /** Guarda um valor novo e limpa o erro da tentativa anterior. */
   function alterar(guardar: (valor: string) => void) {
     return (novo: string) => {
       guardar(novo);

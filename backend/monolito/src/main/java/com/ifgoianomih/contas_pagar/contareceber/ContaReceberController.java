@@ -23,10 +23,6 @@ import com.ifgoianomih.contas_pagar.contareceber.dto.SimulacaoRecebimentoRespons
 
 import jakarta.validation.Valid;
 
-/**
- * Camada de entrada HTTP. Nao contem regra de negocio: recebe, delega ao
- * service e devolve o DTO de resposta.
- */
 @RestController
 @RequestMapping("/api/contas-receber")
 public class ContaReceberController {

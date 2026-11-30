@@ -12,7 +12,6 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-/** 1FN: uma linha por telefone, no lugar das colunas Telefone/Ramal/Fax. */
 @Entity
 @Table(name = "telefone")
 @Getter
@@ -33,7 +32,6 @@ public class Telefone {
     @Column(length = 6)
     private String ramal;
 
-    /** COMERCIAL, CELULAR, FAX. */
     @Column(nullable = false, length = 20)
     private String tipo = "COMERCIAL";
 }

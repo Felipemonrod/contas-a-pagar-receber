@@ -11,7 +11,6 @@ public interface PlanoContaRepository extends JpaRepository<PlanoConta, Long> {
 
     boolean existsByCodigo(String codigo);
 
-    /** Raizes da arvore (contas sem superior). */
     List<PlanoConta> findBySuperiorIsNullOrderByCodigo();
 
     List<PlanoConta> findByConsolidadaFalseOrderByCodigo();

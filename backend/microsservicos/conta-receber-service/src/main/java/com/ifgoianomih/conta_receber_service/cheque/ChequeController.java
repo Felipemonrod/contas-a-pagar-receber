@@ -24,7 +24,6 @@ import com.ifgoianomih.conta_receber_service.cheque.ChequeDtos.MudancaSituacaoRe
 
 import jakarta.validation.Valid;
 
-/** Cheque pre-datado (livro, cap. 16). */
 @RestController
 @RequestMapping("/api/cheques")
 public class ChequeController {
@@ -44,7 +43,6 @@ public class ChequeController {
         return service.listar(situacao, pessoaId, de, ate);
     }
 
-    /** Cheques em carteira cuja data de deposito ja chegou. */
     @GetMapping("/a-depositar")
     public List<ChequeResponse> aDepositar() {
         return service.aDepositar();
@@ -55,7 +53,6 @@ public class ChequeController {
         return service.buscar(id);
     }
 
-    /** RateLimiter (Aula 14): cadastrar cheque e insercao, mesma cota dos titulos. */
     @PostMapping
     @RateLimiter(name = "insercao")
     public ResponseEntity<ChequeResponse> cadastrar(@RequestBody @Valid ChequeRequest req) {

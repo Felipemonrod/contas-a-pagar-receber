@@ -13,11 +13,6 @@ import com.ifgoianomih.relatorio_service.response.TituloResponse;
 
 import tools.jackson.databind.json.JsonMapper;
 
-/**
- * Confere que o espelho TituloResponse le o JSON real dos dois servicos.
- * O ponto delicado: o total quitado se chama "totalPago" no
- * conta-pagar-service e "totalRecebido" no conta-receber-service.
- */
 @SpringBootTest(properties = "eureka.client.enabled=false")
 class TituloResponseJsonTest {
 

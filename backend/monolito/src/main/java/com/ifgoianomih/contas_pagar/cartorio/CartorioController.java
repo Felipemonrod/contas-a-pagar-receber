@@ -23,7 +23,6 @@ import com.ifgoianomih.contas_pagar.cartorio.CartorioDtos.RemessaResponse;
 
 import jakarta.validation.Valid;
 
-/** Cartorios e remessa de titulos para protesto (livro, cap. 10 e 17). */
 @RestController
 @RequestMapping("/api")
 public class CartorioController {
@@ -34,9 +33,7 @@ public class CartorioController {
         this.service = service;
     }
 
-    // --------------------------------------------------------- cartorio
-
-    @GetMapping("/cartorios")
+@GetMapping("/cartorios")
     public List<CartorioResponse> listar() {
         return service.listar();
     }
@@ -63,9 +60,7 @@ public class CartorioController {
         return ResponseEntity.noContent().build();
     }
 
-    // ---------------------------------------------------------- remessa
-
-    @GetMapping("/remessas-cartorio")
+@GetMapping("/remessas-cartorio")
     public List<RemessaResponse> listarRemessas(@RequestParam(required = false) Long cartorioId,
                                                 @RequestParam(required = false) Boolean emAberto) {
         return service.listarRemessas(cartorioId, emAberto);

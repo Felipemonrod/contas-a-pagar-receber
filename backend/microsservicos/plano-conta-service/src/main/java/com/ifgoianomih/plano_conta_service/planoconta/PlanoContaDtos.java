@@ -5,7 +5,6 @@ import java.util.List;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** DTOs do plano de contas. */
 public final class PlanoContaDtos {
 
     private PlanoContaDtos() {}
@@ -20,17 +19,11 @@ public final class PlanoContaDtos {
             @Size(max = 60, message = "A descricao deve ter no maximo 60 caracteres")
             String descricao,
 
-            /** Codigo da conta superior. Nulo para contas de primeiro nivel. */
             String codigoSuperior,
 
-            /**
-             * Conta consolidada agrupa outras e nao recebe lancamento (RN01).
-             * Quando nulo, assume falso.
-             */
             Boolean consolidada) {
     }
 
-    /** Resposta em arvore: cada conta traz suas subcontas. */
     public record PlanoContaResponse(
             Long id,
             String codigo,
@@ -40,7 +33,6 @@ public final class PlanoContaDtos {
             List<PlanoContaResponse> subcontas) {
     }
 
-    /** Resposta plana, para preencher combos de selecao. */
     public record PlanoContaItemResponse(
             Long id,
             String codigo,

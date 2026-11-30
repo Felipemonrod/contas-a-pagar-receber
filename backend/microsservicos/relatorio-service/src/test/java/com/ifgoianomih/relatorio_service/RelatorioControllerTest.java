@@ -28,11 +28,6 @@ import com.ifgoianomih.relatorio_service.response.TituloResponse;
 import com.ifgoianomih.relatorio_service.response.TituloResponse.RateioResponse;
 import com.ifgoianomih.relatorio_service.shared.exception.ServicoIndisponivelException;
 
-/**
- * Testa os tres relatorios com os servicos de origem simulados: as duas
- * classes de integracao sao trocadas por mocks, entao nenhum outro servico
- * precisa estar no ar.
- */
 @SpringBootTest(properties = "eureka.client.enabled=false")
 class RelatorioControllerTest {
 
@@ -126,7 +121,6 @@ class RelatorioControllerTest {
         mvc.perform(get("/api/relatorios/por-categoria" + PERIODO))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(3)))
-                // ordenado pelo codigo
                 .andExpect(jsonPath("$[0].codigo").value("11.01"))
                 .andExpect(jsonPath("$[0].descricao").value("Vendas - Balcao"))
                 .andExpect(jsonPath("$[0].totalAPagar").value(0))
@@ -157,7 +151,6 @@ class RelatorioControllerTest {
                 .andExpect(jsonPath("$.totalAPagarVencido").value(100.00))
                 .andExpect(jsonPath("$.totalAReceberVencido").value(200.00))
                 .andExpect(jsonPath("$.titulos", hasSize(2)))
-                // ordenado pelo vencimento: o mais antigo primeiro
                 .andExpect(jsonPath("$.titulos[0].origem").value("CONTA_A_RECEBER"))
                 .andExpect(jsonPath("$.titulos[0].numeroTitulo").value("R-PARCIAL"))
                 .andExpect(jsonPath("$.titulos[0].pessoa").value("Pessoa R-PARCIAL"))

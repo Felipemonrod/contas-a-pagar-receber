@@ -15,6 +15,5 @@ public interface RemessaCartorioRepository extends JpaRepository<RemessaCartorio
 
     List<RemessaCartorio> findAllByOrderByDataRemessaDesc();
 
-    /** Remessas ainda sem baixa: o titulo continua em aberto no cartorio. */
     List<RemessaCartorio> findByDataBaixaIsNullOrderByDataRemessa();
 }

@@ -1,15 +1,3 @@
-/**
- * Casca da aplicação: barra lateral, cabeçalho e a tela da rota atual.
- *
- * Este arquivo não guarda dados. Cada tela busca o que precisa da API e
- * cuida do próprio estado; aqui ficam só as três coisas comuns a todas:
- * a navegação por hash, o título da página e a faixa de avisos.
- *
- * Até a integração terminar, ele também guardava os registros das telas que
- * ainda viviam no `localStorage`. Com as doze telas consumindo a API, essa
- * camada inteira deixou de ser alcançada e foi removida.
- */
-
 import { useEffect, useRef, useState } from 'react';
 import { Button, Sidebar } from './components';
 import { Home } from './screens/Home';
@@ -27,7 +15,6 @@ import { LADO_A_PAGAR, LADO_A_RECEBER } from './adapters/titulos';
 import { OPERACOES_A_PAGAR, OPERACOES_A_RECEBER } from './screens/operacoes-de-titulo';
 import { isEntity, routeFromHash, screens, type Route } from './data';
 
-/** Quanto tempo um aviso fica na tela, em milissegundos. */
 const DURACAO_DO_AVISO = 6000;
 
 export default function App() {
@@ -38,7 +25,6 @@ export default function App() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const rotaAnterior = useRef(route);
 
-  // Navegação por hash: nada de biblioteca de rotas, só o evento do navegador.
   useEffect(() => {
     const navegar = () => {
       setRoute(routeFromHash());
@@ -48,8 +34,6 @@ export default function App() {
     return () => window.removeEventListener('hashchange', navegar);
   }, []);
 
-  // Título da aba e foco no cabeçalho a cada troca de tela, para quem navega
-  // pelo teclado perceber que a página mudou.
   useEffect(() => {
     const nome = isEntity(route)
       ? screens[route].title
@@ -64,7 +48,6 @@ export default function App() {
     }
   }, [route]);
 
-  // O aviso some sozinho depois de alguns segundos.
   useEffect(() => {
     if (!notice) return;
     const relogio = window.setTimeout(() => setNotice(''), DURACAO_DO_AVISO);
@@ -74,12 +57,6 @@ export default function App() {
   const config = isEntity(route) ? screens[route] : undefined;
   const title = config?.title || (route === 'inicio' ? 'Menu Principal' : 'Relatórios');
 
-  /**
-   * Escolhe a tela a desenhar conforme a rota.
-   *
-   * Todas as telas de cadastro recebem `onAviso`, que é como elas falam com
-   * a faixa de avisos lá embaixo, e nada mais: os dados cada uma busca.
-   */
   function telaAtual() {
     switch (route) {
       case 'inicio':
@@ -140,7 +117,6 @@ export default function App() {
 
       <Sidebar route={route} />
 
-      {/* Em telas estreitas, o menu vira gaveta; este fundo a fecha. */}
       {sidebarOpen && (
         <button
           className="sidebar-backdrop"
@@ -166,8 +142,6 @@ export default function App() {
         </header>
 
         <main id="main-content" className="workspace">
-          {/* `tabIndex={-1}` deixa o título receber foco por código, sem
-              entrar na ordem de tabulação. */}
           <h1 ref={headingRef} tabIndex={-1}>
             {config?.heading || title}
           </h1>

@@ -46,10 +46,6 @@ public class PlanoContaController {
         return service.buscar(id);
     }
 
-    /**
-     * RateLimiter (Aula 14): limita quantas contas entram por ciclo de
-     * tempo, impedindo a insercao em massa. Acima do limite: 429.
-     */
     @PostMapping
     @RateLimiter(name = "insercao")
     public ResponseEntity<PlanoContaResponse> criar(@RequestBody @Valid PlanoContaRequest req) {

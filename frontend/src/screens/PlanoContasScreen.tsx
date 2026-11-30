@@ -1,16 +1,3 @@
-/**
- * Tela do Plano de Contas, ligada a /api/plano-contas.
- *
- * A árvore antiga tinha os galhos fixos no código, com a estrutura do livro
- * (111 DISPONÍVEL, 112 REALIZÁVEL…). A do back-end é outra — 1 ATIVO,
- * 11 ATIVO CIRCULANTE, 11.01 Caixa — e vem com as subcontas aninhadas em
- * cada conta, com profundidade qualquer. Por isso a árvore agora é
- * desenhada por recursão sobre a resposta, e não escrita à mão.
- *
- * Conta CONSOLIDADA agrupa outras e não aceita lançamento (regra RN01);
- * conta ANALÍTICA aceita. A tela marca a diferença.
- */
-
 import { useState } from 'react';
 import { Button, Modal } from '../components';
 import { RecordForm, type ListasDeEscolha } from '../RecordForm';
@@ -37,7 +24,6 @@ type Janela =
   | { tipo: 'excluir'; conta: PlanoContaApi }
   | null;
 
-/** Quantos pixels cada nível da árvore recua. */
 const RECUO_POR_NIVEL = 22;
 
 export function PlanoContasScreen({
@@ -56,7 +42,6 @@ export function PlanoContasScreen({
   const recurso = useRecurso(() => listarArvore(), 'plano-contas');
   const arvore = recurso.dados ?? [];
 
-  /** Todas as contas numa lista plana, para montar a lista de superiores. */
   const todas = achatarArvore(arvore);
 
   function abrirEdicao(conta: PlanoContaApi) {
@@ -64,7 +49,6 @@ export function PlanoContasScreen({
     setJanela({ tipo: 'editar', conta });
   }
 
-  /** Grava a categoria na API. */
   async function gravar(valores: Record<string, string>) {
     if (!janela) return;
     const editando = janela.tipo === 'editar' ? janela.conta : undefined;
@@ -81,7 +65,6 @@ export function PlanoContasScreen({
       onAviso(editando ? 'Categoria atualizada.' : 'Categoria cadastrada.');
       recurso.recarregar();
 
-      // "Inclusão Contínua" mantém a janela aberta para a próxima conta.
       if (valores['Inclusão Contínua'] === 'Sim') setJanela({ tipo: 'incluir' });
       else setJanela(null);
     } catch (problema: unknown) {
@@ -91,10 +74,6 @@ export function PlanoContasScreen({
     }
   }
 
-  /**
-   * Exclui a categoria. A API recusa quando ela tem subcontas, e explica o
-   * motivo — mostramos a mensagem como veio.
-   */
   async function excluir(conta: PlanoContaApi) {
     setSalvando(true);
     try {
@@ -111,12 +90,6 @@ export function PlanoContasScreen({
     }
   }
 
-  /**
-   * Desenha uma conta e, abaixo dela, as suas subcontas.
-   *
-   * Esta é a função que substituiu os galhos fixos: ela chama a si mesma
-   * para cada subconta, então funciona com qualquer profundidade.
-   */
   function desenharConta(conta: PlanoContaApi, nivel: number) {
     const temSubcontas = conta.subcontas.length > 0;
     const aberta = !fechadas.includes(conta.codigo);
@@ -140,8 +113,6 @@ export function PlanoContasScreen({
             onDoubleClick={() => abrirEdicao(conta)}
           >
             <span aria-hidden="true">{aberta ? '▾' : '▸'}</span>{' '}
-            {/* Codigo e descricao num texto so: se ficassem em linhas
-                separadas, o JSX apagaria o espaco entre eles. */}
             {`${conta.codigo}　${conta.descricao}`}
           </button>
         ) : (
@@ -152,7 +123,6 @@ export function PlanoContasScreen({
             onDoubleClick={() => abrirEdicao(conta)}
           >
             {`${conta.codigo}　${conta.descricao}`}
-            {/* Conta consolidada sem subcontas ainda não recebe lançamento. */}
             {conta.consolidada && <span className="marca-consolidada">consolidada</span>}
           </button>
         )}
@@ -179,7 +149,6 @@ export function PlanoContasScreen({
     );
   }
 
-  /** Qualquer conta existente pode ser a superior de uma nova. */
   const listas: ListasDeEscolha = {
     'Conta Superior': todas.map(({ conta }) => conta.codigo),
   };
@@ -187,7 +156,6 @@ export function PlanoContasScreen({
   const registroEmEdicao: RecordData | undefined =
     janela?.tipo === 'editar' ? planoContaParaRegistro(janela.conta) : undefined;
 
-  /** Despacha o clique da barra para a operação correspondente. */
   function acionar(rotulo: string) {
     if (rotulo === 'Inclusão') {
       setErroDoFormulario('');
@@ -195,8 +163,6 @@ export function PlanoContasScreen({
       return;
     }
 
-    // Só a folha da árvore é selecionável, então aqui a conta nunca tem
-    // subcontas — a exclusão que o servidor recusaria não chega a ser pedida.
     const conta = todas.find(({ conta: c }) => c.id === selecionada)?.conta;
     if (!conta) {
       onAviso('Selecione uma categoria primeiro.');
@@ -205,13 +171,10 @@ export function PlanoContasScreen({
     setJanela({ tipo: 'excluir', conta });
   }
 
-
-  return (
+return (
     <>
       <div className="toolbar inset-panel" aria-label={`Ações de ${config.heading}`}>
         <div className="toolbar-buttons">
-          {/* A barra vem de `data.ts`, como nas outras telas, para a
-              configuração e o que aparece não saírem de sincronia. */}
           {config.actions.map((rotulo, indice) => (
             <Button
               key={rotulo}
@@ -244,7 +207,6 @@ export function PlanoContasScreen({
       {janela?.tipo === 'excluir' && (
         <Modal title="Confirmar Exclusão" compact onClose={() => setJanela(null)}>
           <div className="form-body">
-            {/* A API recusa excluir categoria que tenha subcontas. */}
             <p>Confirma a exclusão desta categoria? Só é possível se ela não tiver subcontas.</p>
             <strong>
               {janela.conta.codigo} — {janela.conta.descricao}

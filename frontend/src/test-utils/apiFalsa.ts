@@ -1,18 +1,3 @@
-/**
- * API de mentira para os testes.
- *
- * Substitui `fetch` por uma implementacao em memoria que responde como a API
- * de verdade responde, inclusive nos erros. Cobre /api/pessoas e
- * /api/contas-pagar, e repete de proposito dois comportamentos do back-end
- * que o front-end precisa tratar:
- *
- *  - o filtro `nome` tem prioridade sobre `papel` em /pessoas;
- *  - numeroTitulo e documento sao unicos, e repetir devolve 422.
- *
- * Assim os testes das telas integradas rodam sem back-end e sem banco, e
- * continuam valendo como prova de que o adapter monta o corpo certo.
- */
-
 import { vi } from 'vitest';
 import type {
   ContaPagarApi,
@@ -39,14 +24,12 @@ import type {
   SimulacaoApi,
 } from '../api/tipos';
 
-/** Registro de uma chamada recebida, para os testes inspecionarem. */
 export type ChamadaRegistrada = {
   metodo: string;
   url: string;
   corpo: Record<string, unknown> | null;
 };
 
-/** Controle devolvido ao teste para inspecionar e preparar o estado. */
 export type ApiFalsa = {
   pessoas: () => PessoaApi[];
   contas: () => ContaPagarApi[];
@@ -58,11 +41,9 @@ export type ApiFalsa = {
   remessas: () => RemessaApi[];
   lancamentos: () => LancamentoApi[];
   chamadas: () => ChamadaRegistrada[];
-  /** Ultimo corpo enviado num POST ou PUT. */
   ultimoCorpo: () => Record<string, unknown> | null;
 };
 
-/** Monta uma resposta de erro no formato do contrato. */
 function respostaDeErro(status: number, codigo: string, mensagem: string): Response {
   return new Response(
     JSON.stringify({ timestamp: new Date().toISOString(), status, erro: codigo, mensagem, campos: [] }),
@@ -70,7 +51,6 @@ function respostaDeErro(status: number, codigo: string, mensagem: string): Respo
   );
 }
 
-/** Monta uma resposta de sucesso com corpo JSON. */
 function respostaOk(corpo: unknown, status = 200): Response {
   return new Response(JSON.stringify(corpo), {
     status,
@@ -78,23 +58,17 @@ function respostaOk(corpo: unknown, status = 200): Response {
   });
 }
 
-/**
- * Compara textos ignorando maiusculas e acentos, como o MySQL do back-end
- * faz com a collation padrao (utf8mb4_0900_ai_ci).
- */
 function contemTexto(todo: string, parte: string): boolean {
   const limpar = (valor: string) =>
     valor.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   return limpar(todo).includes(limpar(parte));
 }
 
-/** Diferenca em dias entre duas datas `yyyy-MM-dd`. */
 function diasEntre(inicio: string, fim: string): number {
   const umDia = 24 * 60 * 60 * 1000;
   return Math.round((Date.parse(fim) - Date.parse(inicio)) / umDia);
 }
 
-/** Converte o corpo de uma requisicao na pessoa que a API devolveria. */
 function montarPessoa(corpo: PessoaNova, id: number): PessoaApi {
   return {
     id,
@@ -129,13 +103,11 @@ function montarPessoa(corpo: PessoaNova, id: number): PessoaApi {
   };
 }
 
-/** Nome de exibicao de uma categoria, no formato que a API usa. */
 function categoriaDe(planoContaId: number): string {
   const conta = PLANO_INICIAL.find(c => c.id === planoContaId);
   return conta ? `${conta.codigo} - ${conta.descricao}` : '';
 }
 
-/** Converte o corpo de uma requisicao no titulo que a API devolveria. */
 function montarConta(corpo: ContaPagarNova, id: number, pessoaNome: string): ContaPagarApi {
   return {
     id,
@@ -153,8 +125,6 @@ function montarConta(corpo: ContaPagarNova, id: number, pessoaNome: string): Con
     validadeDesconto: corpo.validadeDesconto ?? null,
     acrescimoDia: corpo.acrescimoDia ?? null,
     observacao: corpo.observacao ?? null,
-    // Igual ao back-end: o POST e o PUT gravam exatamente os rateios que
-    // vierem no corpo. Corpo sem rateios deixa o titulo sem rateio nenhum.
     rateios: (corpo.rateios ?? []).map(r => ({
       planoContaId: r.planoContaId,
       categoria: categoriaDe(r.planoContaId),
@@ -164,11 +134,6 @@ function montarConta(corpo: ContaPagarNova, id: number, pessoaNome: string): Con
   };
 }
 
-/**
- * Converte um titulo guardado para os nomes que /contas-receber usa.
- * Guardamos tudo no formato de contas a pagar e traduzimos na saida, que e
- * exatamente a relacao entre os dois endpoints descrita no contrato.
- */
 function paraFormatoReceber(conta: ContaPagarApi): ContaReceberApi {
   const { totalPago, pagamentos, ...resto } = conta;
   return {
@@ -185,11 +150,6 @@ function paraFormatoReceber(conta: ContaPagarApi): ContaReceberApi {
   };
 }
 
-/**
- * Calcula o valor devido numa data, como a regra RN05 do back-end:
- * desconto vale ate `validadeDesconto`; depois do vencimento, soma
- * `acrescimoDia` por dia de atraso.
- */
 function simular(conta: ContaPagarApi, data: string): SimulacaoApi {
   const dentroDaValidade = conta.validadeDesconto ? data <= conta.validadeDesconto : false;
   const descontoAplicado = dentroDaValidade ? (conta.desconto ?? 0) : 0;
@@ -206,13 +166,8 @@ function simular(conta: ContaPagarApi, data: string): SimulacaoApi {
   };
 }
 
-/** Uma conta do plano, guardada sem as subcontas. */
 type ContaPlana = Omit<PlanoContaApi, 'subcontas'>;
 
-/**
- * Plano de contas inicial: os mesmos codigos que a migration V2 carrega,
- * para os testes verem a mesma estrutura que a API de verdade devolve.
- */
 const PLANO_INICIAL: ContaPlana[] = [
   { id: 1, codigo: '1', descricao: 'ATIVO', consolidada: true, codigoSuperior: null },
   { id: 2, codigo: '2', descricao: 'PASSIVO', consolidada: true, codigoSuperior: null },
@@ -223,22 +178,13 @@ const PLANO_INICIAL: ContaPlana[] = [
   { id: 7, codigo: '21.03', descricao: 'Energia Eletrica', consolidada: false, codigoSuperior: '21' },
 ];
 
-/** Ultima API falsa instalada, para os testes consultarem sem repassa-la. */
 let instalada: ApiFalsa | null = null;
 
-/** Devolve a API falsa instalada pelo test-setup no teste atual. */
 export function apiFalsaAtual(): ApiFalsa {
   if (!instalada) throw new Error('Nenhuma API falsa instalada neste teste.');
   return instalada;
 }
 
-/**
- * Troca `fetch` pela API de mentira. Chamar dentro de um teste ou de um
- * `beforeEach`; o `vi.restoreAllMocks()` do test-setup desfaz no final.
- *
- * @param pessoasIniciais pessoas ja cadastradas quando o teste comeca
- * @param contasIniciais titulos a pagar ja lancados quando o teste comeca
- */
 export function instalarApiFalsa(
   pessoasIniciais: PessoaNova[] = [],
   contasIniciais: ContaPagarNova[] = [],
@@ -258,7 +204,6 @@ export function instalarApiFalsa(
   const planoContas: ContaPlana[] = PLANO_INICIAL.map(c => ({ ...c }));
   let proximoPlano = PLANO_INICIAL.length + 1;
 
-  /** Remonta a arvore a partir da lista plana, como o back-end faz. */
   const montarArvore = (superior: string | null = null): PlanoContaApi[] =>
     planoContas
       .filter(c => c.codigoSuperior === superior)
@@ -284,7 +229,6 @@ export function instalarApiFalsa(
   let proximaContaReceber = 1;
   const chamadas: ChamadaRegistrada[] = [];
 
-  /** Ordena por nome, como o "OrderByNome" das consultas do back-end. */
   const ordenar = (lista: PessoaApi[]) =>
     [...lista].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 
@@ -298,11 +242,9 @@ export function instalarApiFalsa(
     const endereco = new URL(url);
     const caminho = endereco.pathname.replace('/api', '');
 
-    // ----- /pessoas -------------------------------------------------------
     if (caminho === '/pessoas' && metodo === 'GET') {
       const nome = endereco.searchParams.get('nome');
       const papel = endereco.searchParams.get('papel');
-      // Igual ao back-end: havendo `nome`, o `papel` e ignorado.
       if (nome) return respostaOk(ordenar(pessoas.filter(p => contemTexto(p.nome, nome))));
       if (papel) {
         return respostaOk(ordenar(pessoas.filter(p => p.papeis.some(item => item === papel))));
@@ -332,14 +274,12 @@ export function instalarApiFalsa(
         return respostaOk(pessoas[posicao]);
       }
       if (metodo === 'DELETE') {
-        // Regra RN13: pessoa e inativada, nunca excluida.
         pessoas[posicao] = { ...pessoas[posicao], ativo: false };
         return respostaOk(pessoas[posicao]);
       }
       return respostaOk(pessoas[posicao]);
     }
 
-    // ----- /contas-pagar --------------------------------------------------
     if (caminho === '/contas-pagar' && metodo === 'GET') {
       return respostaOk(contas);
     }
@@ -357,7 +297,6 @@ export function instalarApiFalsa(
         );
       }
       const fornecedor = pessoas.find(p => p.id === nova.pessoaId);
-      // Regra RN04: titulo a pagar exige o papel FORNECEDOR.
       if (!fornecedor?.papeis.includes('FORNECEDOR')) {
         return respostaDeErro(422, 'REGRA_NEGOCIO', 'A pessoa informada nao e um fornecedor.');
       }
@@ -379,7 +318,6 @@ export function instalarApiFalsa(
       if (posicao === -1) return respostaDeErro(404, 'NAO_ENCONTRADO', 'Titulo nao encontrado.');
 
       const conta = contas[posicao];
-      // Regra RN07: titulo ja quitado nao aceita nova quitacao.
       if (conta.situacao === 'PAGA') {
         return respostaDeErro(422, 'REGRA_NEGOCIO', 'Este titulo ja esta quitado.');
       }
@@ -417,7 +355,6 @@ export function instalarApiFalsa(
       if (posicao === -1) return respostaDeErro(404, 'NAO_ENCONTRADO', 'Titulo nao encontrado.');
 
       if (metodo === 'PUT' && corpo) {
-        // Regra RN11: titulo com pagamento nao pode ser alterado.
         if (contas[posicao].pagamentos.length) {
           return respostaDeErro(
             422,
@@ -431,7 +368,6 @@ export function instalarApiFalsa(
         return respostaOk(contas[posicao]);
       }
       if (metodo === 'DELETE') {
-        // Regra RN11: titulo com pagamento nao pode ser cancelado.
         if (contas[posicao].pagamentos.length) {
           return respostaDeErro(
             422,
@@ -445,9 +381,6 @@ export function instalarApiFalsa(
       return respostaOk(contas[posicao]);
     }
 
-    // ----- /contas-receber ------------------------------------------------
-    // Espelho de /contas-pagar: guardamos os titulos no mesmo formato e so
-    // trocamos os nomes na resposta, como o back-end faz.
     if (caminho === '/contas-receber' && metodo === 'GET') {
       return respostaOk(contasReceber.map(paraFormatoReceber));
     }
@@ -458,7 +391,6 @@ export function instalarApiFalsa(
         return respostaDeErro(422, 'REGRA_NEGOCIO', 'Ja existe um titulo com este numero.');
       }
       const cliente = pessoas.find(p => p.id === nova.pessoaId);
-      // Regra RN04: titulo a receber exige o papel CLIENTE.
       if (!cliente?.papeis.includes('CLIENTE')) {
         return respostaDeErro(422, 'REGRA_NEGOCIO', 'A pessoa informada nao e um cliente.');
       }
@@ -542,7 +474,6 @@ export function instalarApiFalsa(
       return respostaOk(paraFormatoReceber(contasReceber[posicao]));
     }
 
-    // ----- /plano-contas --------------------------------------------------
     if (caminho === '/plano-contas' && metodo === 'GET') {
       return respostaOk(montarArvore());
     }
@@ -597,7 +528,6 @@ export function instalarApiFalsa(
       return respostaOk({ ...planoContas[posicao], subcontas: [] });
     }
 
-    // ----- /despesas ------------------------------------------------------
     if (caminho === '/despesas' && metodo === 'GET') {
       const previstas = endereco.searchParams.get('previstas') === 'true';
       return respostaOk(previstas ? despesas.filter(d => !d.realizada) : despesas);
@@ -606,7 +536,6 @@ export function instalarApiFalsa(
     if (caminho === '/despesas' && metodo === 'POST' && corpo) {
       const nova = corpo as unknown as DespesaNova;
       const categoria = planoContas.find(c => c.id === nova.planoContaId);
-      // Regra RN01: categoria consolidada nao aceita lancamento.
       if (!categoria || categoria.consolidada) {
         return respostaDeErro(
           422,
@@ -695,9 +624,6 @@ export function instalarApiFalsa(
       return respostaOk(despesas[posicao]);
     }
 
-    // ----- /relatorios ----------------------------------------------------
-    // Somas simples sobre o que esta guardado, so para as telas terem numeros
-    // coerentes nos testes. A conta de verdade e do back-end.
     if (caminho.startsWith('/relatorios')) {
       const somar = (valores: number[]) => valores.reduce((total, v) => total + v, 0);
       const posicaoDe = (lista: ContaPagarApi[]) => ({
@@ -745,7 +671,6 @@ export function instalarApiFalsa(
       }
     }
 
-    // ----- /bancos, /agencias e /contas-correntes -------------------------
     if (caminho === '/bancos' && metodo === 'GET') {
       return respostaOk(
         bancos.map(banco => ({
@@ -771,7 +696,6 @@ export function instalarApiFalsa(
       const nova = corpo as unknown as { bancoId: number; numero: string; nome?: string };
       const banco = bancos.find(b => b.id === nova.bancoId);
       if (!banco) return respostaDeErro(404, 'NAO_ENCONTRADO', 'Banco nao encontrado.');
-      // O numero e unico DENTRO do banco, e nao globalmente.
       if (agencias.some(a => a.bancoId === nova.bancoId && a.numero === nova.numero)) {
         return respostaDeErro(422, 'REGRA_NEGOCIO', 'Ja existe esta agencia neste banco.');
       }
@@ -819,12 +743,10 @@ export function instalarApiFalsa(
     if (contaCorrenteComId && metodo === 'DELETE') {
       const posicao = contasCorrentes.findIndex(c => c.id === Number(contaCorrenteComId[1]));
       if (posicao === -1) return respostaDeErro(404, 'NAO_ENCONTRADO', 'Conta nao encontrada.');
-      // DESATIVA, nao exclui: cheques dependem da conta continuar existindo.
       contasCorrentes[posicao] = { ...contasCorrentes[posicao], ativa: false };
       return respostaOk(contasCorrentes[posicao]);
     }
 
-    // ----- /cartorios -----------------------------------------------------
     if (caminho === '/cartorios' && metodo === 'GET') return respostaOk(cartorios);
 
     if (caminho === '/cartorios' && metodo === 'POST' && corpo) {
@@ -839,7 +761,6 @@ export function instalarApiFalsa(
       return respostaOk(criado, 201);
     }
 
-    // ----- /cheques -------------------------------------------------------
     if (caminho === '/cheques' && metodo === 'GET') return respostaOk(cheques);
 
     if (caminho === '/cheques' && metodo === 'POST' && corpo) {
@@ -853,13 +774,11 @@ export function instalarApiFalsa(
         descricao?: string;
       };
       const emitente = pessoas.find(p => p.id === novo.pessoaId);
-      // O emitente precisa ter o papel CLIENTE.
       if (!emitente?.papeis.includes('CLIENTE')) {
         return respostaDeErro(422, 'REGRA_NEGOCIO', 'O emitente precisa ser um cliente.');
       }
       const conta = contasCorrentes.find(c => c.id === novo.contaCorrenteId);
       if (!conta) return respostaDeErro(404, 'NAO_ENCONTRADO', 'Conta corrente nao encontrada.');
-      // O numero e unico POR CONTA CORRENTE.
       const repetido = cheques.some(
         c => c.contaCorrenteId === novo.contaCorrenteId && c.numeroCheque === novo.numeroCheque,
       );
@@ -890,7 +809,6 @@ export function instalarApiFalsa(
     if (situacaoDoCheque && metodo === 'POST' && corpo) {
       const posicao = cheques.findIndex(c => c.id === Number(situacaoDoCheque[1]));
       if (posicao === -1) return respostaDeErro(404, 'NAO_ENCONTRADO', 'Cheque nao encontrado.');
-      // Cheque compensado nao muda mais de situacao.
       if (cheques[posicao].situacao === 'COMPENSADO') {
         return respostaDeErro(422, 'REGRA_NEGOCIO', 'Cheque compensado nao muda de situacao.');
       }
@@ -899,7 +817,6 @@ export function instalarApiFalsa(
       return respostaOk(cheques[posicao]);
     }
 
-    // ----- /remessas-cartorio ---------------------------------------------
     if (caminho === '/remessas-cartorio' && metodo === 'GET') return respostaOk(remessas);
 
     if (caminho === '/remessas-cartorio' && metodo === 'POST' && corpo) {
@@ -913,7 +830,6 @@ export function instalarApiFalsa(
       if (!cartorio || !titulo) {
         return respostaDeErro(404, 'NAO_ENCONTRADO', 'Cartorio ou titulo nao encontrado.');
       }
-      // Um titulo so pode estar numa remessa.
       if (remessas.some(r => r.contaReceberId === titulo.id)) {
         return respostaDeErro(
           422,
@@ -921,7 +837,6 @@ export function instalarApiFalsa(
           `O titulo ${titulo.numeroTitulo} ja foi enviado a cartorio.`,
         );
       }
-      // RN09: so vai a protesto titulo vencido e nao quitado.
       const hoje = new Date().toLocaleDateString('sv-SE');
       if (titulo.vencimento >= hoje || titulo.saldoDevedor <= 0) {
         return respostaDeErro(
@@ -962,7 +877,6 @@ export function instalarApiFalsa(
       return respostaOk(remessas[posicao]);
     }
 
-    // ----- /lancamentos ---------------------------------------------------
     if (caminho === '/lancamentos' && metodo === 'GET') return respostaOk(lancamentos);
 
     if (caminho === '/lancamentos' && metodo === 'POST' && corpo) {
@@ -973,7 +887,6 @@ export function instalarApiFalsa(
         descricao: string;
         data: string;
       };
-      // As duas contas precisam ser diferentes.
       if (novo.contaCreditoId === novo.contaDebitoId) {
         return respostaDeErro(
           422,
@@ -983,7 +896,6 @@ export function instalarApiFalsa(
       }
       const credito = planoContas.find(c => c.id === novo.contaCreditoId);
       const debito = planoContas.find(c => c.id === novo.contaDebitoId);
-      // RN01: conta consolidada nao aceita lancamento.
       const consolidada = [credito, debito].find(c => c?.consolidada);
       if (consolidada) {
         return respostaDeErro(
@@ -1014,14 +926,11 @@ export function instalarApiFalsa(
     if (lancamentoComId && metodo === 'DELETE') {
       const posicao = lancamentos.findIndex(l => l.id === Number(lancamentoComId[1]));
       if (posicao === -1) return respostaDeErro(404, 'NAO_ENCONTRADO', 'Lancamento nao achado.');
-      // ESTORNA: devolve 200 com o recurso, e nao 204.
       lancamentos[posicao] = { ...lancamentos[posicao], status: 'ESTORNADO' };
       return respostaOk(lancamentos[posicao]);
     }
 
-
-    // ----- exclusões e cancelamentos ---------------------------------------
-    const bancoComId = /^\/bancos\/(\d+)$/.exec(caminho);
+const bancoComId = /^\/bancos\/(\d+)$/.exec(caminho);
     if (bancoComId) {
       const id = Number(bancoComId[1]);
       const posicao = bancos.findIndex(b => b.id === id);
@@ -1032,7 +941,6 @@ export function instalarApiFalsa(
         return respostaOk({ ...bancos[posicao], agencias: [] });
       }
       if (metodo === 'DELETE') {
-        // Banco com agencia nao pode ser excluido.
         if (agencias.some(a => a.bancoId === id)) {
           return respostaDeErro(409, 'CONFLITO', 'O banco possui agencias.');
         }
@@ -1056,7 +964,6 @@ export function instalarApiFalsa(
         return respostaOk({ ...agencias[posicao], contas: [] });
       }
       if (metodo === 'DELETE') {
-        // Agencia com conta corrente nao pode ser excluida.
         if (contasCorrentes.some(c => c.agenciaId === id)) {
           return respostaDeErro(409, 'CONFLITO', 'A agencia possui contas correntes.');
         }
@@ -1072,8 +979,7 @@ export function instalarApiFalsa(
       );
     }
 
-
-    return respostaDeErro(404, 'NAO_ENCONTRADO', `Rota ${metodo} ${caminho} nao existe.`);
+return respostaDeErro(404, 'NAO_ENCONTRADO', `Rota ${metodo} ${caminho} nao existe.`);
   });
 
   instalada = {

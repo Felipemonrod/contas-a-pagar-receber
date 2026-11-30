@@ -7,12 +7,6 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-/**
- * Dados para registrar um recebimento (RN07: quitacao e registro, nao exclusao).
- *
- * O valor pago e opcional: quando nao informado, o sistema calcula o valor
- * devido com desconto e juros aplicados na data.
- */
 public record QuitacaoRecebimentoRequest(
 
         @NotNull(message = "A data do recebimento e obrigatoria")

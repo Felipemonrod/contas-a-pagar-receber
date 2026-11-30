@@ -8,14 +8,6 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/**
- * Regras que vivem dentro da propria entidade: saldo, desconto disponivel e
- * a condicao de quitado.
- *
- * O teste de desconto parcelado existe por causa de um defeito real: a
- * primeira versao concedia o desconto integral a cada pagamento, e o titulo
- * terminava marcado como PAGA com saldo diferente de zero.
- */
 @DisplayName("ContaPagar - regras da entidade")
 class ContaPagarTest {
 
@@ -62,7 +54,6 @@ class ContaPagarTest {
     @Test
     @DisplayName("desconto concedido abate o saldo junto com o valor pago")
     void descontoAbateSaldo() {
-        // O credor abriu mao de 50: pagar 950 quita um titulo de 1000.
         ContaPagar conta = titulo("1000.00", "50.00");
         registrarPagamento(conta, "950.00", "50.00");
 
@@ -117,7 +108,6 @@ class ContaPagarTest {
         p.setDataPagamento(LocalDate.of(2026, 10, 25));
         conta.getPagamentos().add(p);
 
-        // 1000 - 500 pagos + 30 de juros cobrados
         assertThat(conta.saldoDevedor()).isEqualByComparingTo("530.00");
         assertThat(conta.quitado()).isFalse();
     }

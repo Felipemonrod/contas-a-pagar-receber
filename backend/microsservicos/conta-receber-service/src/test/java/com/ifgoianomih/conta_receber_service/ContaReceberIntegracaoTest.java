@@ -35,20 +35,6 @@ import com.ifgoianomih.conta_receber_service.shared.exception.ServicoIndisponive
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/**
- * Teste de integracao do conta-receber-service: sobe o contexto inteiro e
- * exercita a API contra um H2, passando por controller, service,
- * repositorio e JPA.
- *
- * O pessoa-service e o plano-conta-service NAO sobem nos testes. As
- * classes de integracao (que fazem a chamada Feign) sao trocadas por
- * mocks com @MockitoBean, e cada teste diz o que o "outro servico"
- * responderia: uma pessoa cliente, uma inexistente (404), o servico fora
- * do ar (503), etc.
- *
- * Cada teste lanca os proprios titulos, com numero proprio, para nao
- * depender da ordem de execucao.
- */
 @SpringBootTest
 @DisplayName("Integracao - conta-receber-service")
 class ContaReceberIntegracaoTest {
@@ -88,9 +74,7 @@ class ContaReceberIntegracaoTest {
                 CATEGORIA_CONSOLIDADA_ID, "11", "ATIVO CIRCULANTE", true));
     }
 
-    // ------------------------------------------------------------ apoio
-
-    private ResultActions postar(String url, String corpo) throws Exception {
+private ResultActions postar(String url, String corpo) throws Exception {
         return mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(corpo));
     }
 
@@ -102,7 +86,6 @@ class ContaReceberIntegracaoTest {
                 """.formatted(numero, pessoaId, valor, emissao, vencimento, rateios);
     }
 
-    /** Titulo a vencer daqui a 30 dias, sem rateio. */
     private String tituloJson(String numero, long pessoaId) {
         return tituloJson(numero, pessoaId, LocalDate.now(), LocalDate.now().plusDays(30), "1000.00", "[]");
     }
@@ -121,7 +104,6 @@ class ContaReceberIntegracaoTest {
                 """.formatted(LocalDate.now(), valorJson);
     }
 
-    /** Compara valor monetario do JSON como BigDecimal (0 vem Integer, 950.00 vem Double). */
     private void assertValor(String corpoJson, String campo, String esperado) {
         JsonNode no = json.readTree(corpoJson).get(campo);
         org.assertj.core.api.Assertions.assertThat(no.decimalValue())
@@ -129,9 +111,7 @@ class ContaReceberIntegracaoTest {
                 .isEqualByComparingTo(esperado);
     }
 
-    // ------------------------------------------------- titulo a receber
-
-    @Test
+@Test
     @DisplayName("Lanca titulo para cliente: 201 e copia o nome da pessoa")
     void lancaTituloParaCliente() throws Exception {
         postar("/api/contas-receber", tituloJson("CR-001", CLIENTE_ID))
@@ -227,9 +207,7 @@ class ContaReceberIntegracaoTest {
                 .andExpect(jsonPath("$.mensagem", is("O vencimento nao pode ser anterior a emissao.")));
     }
 
-    // ------------------------------------------------------ recebimento
-
-    @Test
+@Test
     @DisplayName("Recebimento parcial vira PARCIAL; o restante quita (RECEBIDA); RN07 recusa novo recebimento")
     void recebimentoParcialQuitacaoERn07() throws Exception {
         Long id = lancar(tituloJson("CR-008", CLIENTE_ID));
@@ -241,22 +219,18 @@ class ContaReceberIntegracaoTest {
         assertValor(parcial, "totalRecebido", "400.00");
         assertValor(parcial, "saldoDevedor", "600.00");
 
-        // Sem valor: o sistema recebe o saldo devido na data.
         String quitado = postar("/api/contas-receber/" + id + "/recebimento", recebimentoJson(null))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.situacao", is("RECEBIDA")))
                 .andReturn().getResponse().getContentAsString();
         assertValor(quitado, "saldoDevedor", "0");
 
-        // RN07: titulo quitado nao recebe de novo.
         postar("/api/contas-receber/" + id + "/recebimento", recebimentoJson("10.00"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.mensagem", containsString("ja esta quitado")));
     }
 
-    // ----------------------------------------------------------- cheque
-
-    private String chequeJson(String numero, long pessoaId) {
+private String chequeJson(String numero, long pessoaId) {
         return """
                 {"numeroCheque":"%s","pessoaId":%d,"contaCorrenteId":1,
                  "emissao":"%s","deposito":"%s","valor":500.00}
@@ -290,9 +264,7 @@ class ContaReceberIntegracaoTest {
                 .andExpect(jsonPath("$.mensagem", containsString("inativa")));
     }
 
-    // ------------------------------------------------------------ banco
-
-    @Test
+@Test
     @DisplayName("Banco com agencia nao pode ser excluido (422)")
     void bancoComAgenciaNaoExclui() throws Exception {
         mvc.perform(delete("/api/bancos/1"))
@@ -300,12 +272,9 @@ class ContaReceberIntegracaoTest {
                 .andExpect(jsonPath("$.mensagem", containsString("possui 1 agencia")));
     }
 
-    // --------------------------------------------------------- cartorio
-
-    @Test
+@Test
     @DisplayName("RN16: titulo vencido e enviado a protesto; titulo quitado nao vai (422)")
     void remessaParaProtesto() throws Exception {
-        // Titulo ja vencido (vencimento no passado) e em aberto.
         Long vencido = lancar(tituloJson("CR-009", CLIENTE_ID,
                 LocalDate.now().minusDays(60), LocalDate.now().minusDays(30), "800.00", "[]"));
 
@@ -315,7 +284,6 @@ class ContaReceberIntegracaoTest {
                 .andExpect(jsonPath("$.cliente", is("Comercial Silva Ltda")))
                 .andExpect(jsonPath("$.situacao", is("ENVIADA")));
 
-        // Titulo quitado: nao faz sentido protestar.
         Long quitado = lancar(tituloJson("CR-010", CLIENTE_ID,
                 LocalDate.now().minusDays(60), LocalDate.now().minusDays(30), "300.00", "[]"));
         postar("/api/contas-receber/" + quitado + "/recebimento", """

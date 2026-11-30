@@ -24,13 +24,6 @@ import com.ifgoianomih.contas_pagar.relatorio.RelatorioDtos.ResumoFinanceiroResp
 import com.ifgoianomih.contas_pagar.relatorio.RelatorioDtos.TituloVencidoResponse;
 import com.ifgoianomih.contas_pagar.relatorio.RelatorioDtos.TotalPorCategoriaResponse;
 
-/**
- * Consultas financeiras consolidadas (livro, cap. 18).
- *
- * Este service nao tem repositorio proprio: ele compoe os dados dos dois
- * dominios. Na etapa 2 ele vira o microsservico de relatorios, alimentado
- * por eventos em vez de consultas diretas.
- */
 @Service
 @Transactional(readOnly = true)
 public class RelatorioService {
@@ -44,11 +37,7 @@ public class RelatorioService {
         this.contaReceberRepository = contaReceberRepository;
     }
 
-    // ------------------------------------------------------------------
-    // Resumo do periodo
-    // ------------------------------------------------------------------
-
-    public ResumoFinanceiroResponse resumo(LocalDate de, LocalDate ate) {
+public ResumoFinanceiroResponse resumo(LocalDate de, LocalDate ate) {
         LocalDate inicio = de != null ? de : LocalDate.now().withDayOfMonth(1);
         LocalDate fim = ate != null ? ate : inicio.plusMonths(1).minusDays(1);
 
@@ -71,9 +60,7 @@ public class RelatorioService {
                 receber.stream().filter(this::emAbertoEVencida).toList().size(),
                 soma(receber.stream().filter(this::emAbertoEVencida).toList(), ContaReceber::saldoDevedor));
 
-        // Projetado: tudo que esta previsto no periodo, quitado ou nao.
         BigDecimal saldoProjetado = posicaoReceber.valorTotal().subtract(posicaoPagar.valorTotal());
-        // Realizado: somente o que ja entrou e saiu de fato.
         BigDecimal saldoRealizado = posicaoReceber.valorQuitado().subtract(posicaoPagar.valorQuitado());
 
         return new ResumoFinanceiroResponse(inicio, fim, posicaoPagar, posicaoReceber,
@@ -85,15 +72,10 @@ public class RelatorioService {
         return new PosicaoResponse(qtd, total, quitado, saldo, qtdVencidos, valorVencido);
     }
 
-    // ------------------------------------------------------------------
-    // Totais por categoria do plano de contas
-    // ------------------------------------------------------------------
-
-    public List<TotalPorCategoriaResponse> porCategoria(LocalDate de, LocalDate ate) {
+public List<TotalPorCategoriaResponse> porCategoria(LocalDate de, LocalDate ate) {
         LocalDate inicio = de != null ? de : LocalDate.now().withDayOfMonth(1);
         LocalDate fim = ate != null ? ate : inicio.plusMonths(1).minusDays(1);
 
-        // chave: codigo da categoria -> [descricao, total a pagar, total a receber]
         Map<String, Acumulado> mapa = new LinkedHashMap<>();
 
         contaPagarRepository.findByVencimentoBetweenOrderByVencimento(inicio, fim)
@@ -117,7 +99,6 @@ public class RelatorioService {
                 .toList();
     }
 
-    /** Acumulador auxiliar do agrupamento por categoria. */
     private static final class Acumulado {
         private final String descricao;
         private BigDecimal aPagar = BigDecimal.ZERO;
@@ -128,11 +109,7 @@ public class RelatorioService {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Inadimplencia
-    // ------------------------------------------------------------------
-
-    public InadimplenciaResponse inadimplencia() {
+public InadimplenciaResponse inadimplencia() {
         LocalDate hoje = LocalDate.now();
         List<TituloVencidoResponse> titulos = new ArrayList<>();
 
@@ -168,11 +145,7 @@ public class RelatorioService {
         return new InadimplenciaResponse(hoje, totalPagar, totalReceber, titulos);
     }
 
-    // ------------------------------------------------------------------
-    // Apoio
-    // ------------------------------------------------------------------
-
-    private boolean emAbertoEVencida(ContaPagar c) {
+private boolean emAbertoEVencida(ContaPagar c) {
         return estaEmAberto(c.getSituacao().getCodigo()) && c.getVencimento().isBefore(LocalDate.now());
     }
 

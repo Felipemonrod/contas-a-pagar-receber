@@ -1,8 +1,3 @@
-/**
- * Testes das regras dos campos: máscaras, limites, validação de formato e
- * a tradução dos erros de campo da API para os rótulos da tela.
- */
-
 import { describe, expect, it } from 'vitest';
 import {
   errosDaApiPorCampo,
@@ -75,7 +70,6 @@ describe('erros de campo da API', () => {
       'CPF / CNPJ': 'tamanho deve ser entre 0 e 18',
       Telefone: 'O numero do telefone e obrigatorio',
     });
-    // Sem campo na tela, a mensagem não some: vai para o aviso geral.
     expect(semCampo).toEqual(['Informe ao menos um papel']);
   });
 

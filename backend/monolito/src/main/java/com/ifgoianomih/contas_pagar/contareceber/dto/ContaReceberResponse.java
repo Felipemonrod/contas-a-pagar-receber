@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/** DTO de saida: o que a API devolve, independente do formato da tabela. */
 public record ContaReceberResponse(
         Long id,
         String numeroTitulo,

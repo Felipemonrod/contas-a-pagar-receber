@@ -13,12 +13,6 @@ import com.ifgoianomih.plano_conta_service.planoconta.PlanoContaRepository;
 import com.ifgoianomih.plano_conta_service.shared.exception.NegocioException;
 import com.ifgoianomih.plano_conta_service.shared.exception.RecursoNaoEncontradoException;
 
-/**
- * Lancamento contabil (livro, cap. 12).
- *
- * RN01 vale aqui tambem: conta consolidada agrupa outras e nao recebe
- * lancamento. RN14: credito e debito precisam ser contas diferentes.
- */
 @Service
 @Transactional(readOnly = true)
 public class LancamentoService {
@@ -44,7 +38,6 @@ public class LancamentoService {
         return lancamentos.stream().map(this::paraResposta).toList();
     }
 
-    /** Extrato de uma conta: tudo que passou por ela, dos dois lados. */
     public List<LancamentoResponse> porConta(Long planoContaId) {
         return repository.findByContaCreditoIdOrContaDebitoIdOrderByDataDesc(planoContaId, planoContaId)
                 .stream().map(this::paraResposta).toList();
@@ -75,10 +68,6 @@ public class LancamentoService {
         return paraResposta(repository.save(lancamento));
     }
 
-    /**
-     * Lancamento contabil nao se apaga: estorna-se.
-     * Apagar quebraria a rastreabilidade do movimento.
-     */
     @Transactional
     public LancamentoResponse estornar(Long id) {
         Lancamento lancamento = carregar(id);

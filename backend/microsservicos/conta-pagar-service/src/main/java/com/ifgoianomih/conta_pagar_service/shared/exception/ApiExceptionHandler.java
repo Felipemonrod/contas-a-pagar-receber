@@ -13,10 +13,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import io.github.resilience4j.bulkhead.BulkheadFullException;
 import io.github.resilience4j.ratelimiter.RequestNotPermitted;
 
-/**
- * Traducao central de excecoes para respostas HTTP.
- * Atende ao item "tratamento adequado de erros" do enunciado.
- */
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
@@ -42,30 +38,18 @@ public class ApiExceptionHandler {
                 "Um ou mais campos estao invalidos.", campos));
     }
 
-    /**
-     * RateLimiter (Aula 14): a cota de insercoes do ciclo acabou.
-     * Funciona como o fallbackMethod do slide, mas centralizado aqui para
-     * devolver o mesmo formato de erro (ErroResposta) que o front-end ja le.
-     */
     @ExceptionHandler(RequestNotPermitted.class)
     public ResponseEntity<ErroResposta> limiteAtingido(RequestNotPermitted ex) {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(ErroResposta.de(429, "LIMITE_REQUISICOES",
                 "Muitas requisicoes em pouco tempo. Aguarde alguns segundos e tente novamente."));
     }
 
-    /**
-     * Bulkhead (Aula 14): ja ha consultas demais executando ao mesmo tempo.
-     */
     @ExceptionHandler(BulkheadFullException.class)
     public ResponseEntity<ErroResposta> semVaga(BulkheadFullException ex) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(ErroResposta.de(503, "SERVICO_OCUPADO",
                 "O servico esta atendendo muitas consultas ao mesmo tempo. Tente novamente em instantes."));
     }
 
-    /**
-     * Outro microsservico nao respondeu (fallback do Retry / Circuit
-     * Breaker). 503 indica falha temporaria, nao erro do pedido.
-     */
     @ExceptionHandler(ServicoIndisponivelException.class)
     public ResponseEntity<ErroResposta> servicoIndisponivel(ServicoIndisponivelException ex) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)

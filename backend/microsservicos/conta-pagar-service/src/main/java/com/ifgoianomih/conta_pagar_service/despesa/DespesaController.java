@@ -47,7 +47,6 @@ public class DespesaController {
         return service.buscar(id);
     }
 
-    /** RateLimiter (Aula 14): mesma cota de insercao dos titulos. */
     @PostMapping
     @RateLimiter(name = "insercao")
     public ResponseEntity<DespesaResponse> cadastrar(@RequestBody @Valid DespesaRequest req) {

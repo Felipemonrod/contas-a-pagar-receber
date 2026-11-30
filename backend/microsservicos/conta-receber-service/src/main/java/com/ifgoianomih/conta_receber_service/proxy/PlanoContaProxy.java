@@ -6,9 +6,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import com.ifgoianomih.conta_receber_service.response.PlanoContaResponse;
 
-/**
- * PADRAO PROXY - cliente Feign do plano-conta-service. Ver PessoaProxy.
- */
 @FeignClient(name = "plano-conta-service")
 public interface PlanoContaProxy {
 

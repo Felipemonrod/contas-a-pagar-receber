@@ -26,14 +26,6 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-/**
- * Titulo a receber. Equivale a Recebimento.db do livro (cap. 5, p. 75).
- *
- * Diferencas em relacao ao original, todas documentadas:
- *  - situacao virou dado explicito (o livro a derivava dos campos de data);
- *  - o vinculo com a pessoa e por FK e nao pelo CGC;
- *  - a quitacao saiu para tabela propria, permitindo recebimento parcial.
- */
 @Entity
 @Table(name = "conta_receber")
 @Getter
@@ -68,14 +60,12 @@ public class ContaReceber implements TituloQuitavel {
     @Column(nullable = false)
     private LocalDate vencimento;
 
-    /** RN05: desconto concedido se a quitacao ocorrer ate validadeDesconto. */
     @Column(nullable = false, precision = 14, scale = 2)
     private BigDecimal desconto = BigDecimal.ZERO;
 
     @Column(name = "validade_desconto")
     private LocalDate validadeDesconto;
 
-    /** Acrescimo por dia de atraso. */
     @Column(name = "acrescimo_dia", nullable = false, precision = 14, scale = 2)
     private BigDecimal acrescimoDia = BigDecimal.ZERO;
 
@@ -91,7 +81,6 @@ public class ContaReceber implements TituloQuitavel {
     @OneToMany(mappedBy = "contaReceber", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Recebimento> recebimentos = new ArrayList<>();
 
-    /** Soma efetivamente quitada ate agora. */
     public BigDecimal totalRecebido() {
         return somar(Recebimento::getValorRecebido);
     }
@@ -104,12 +93,6 @@ public class ContaReceber implements TituloQuitavel {
         return somar(Recebimento::getAcrescimoAplicado);
     }
 
-    /**
-     * Quanto ainda falta quitar.
-     *
-     * Desconto concedido abate o saldo (o credor abriu mao daquele valor) e
-     * juros cobrados aumentam. Sem isso, um titulo com desconto nunca zeraria.
-     */
     public BigDecimal saldoDevedor() {
         return valor
                 .subtract(totalRecebido())
@@ -117,7 +100,6 @@ public class ContaReceber implements TituloQuitavel {
                 .add(totalAcrescimoCobrado());
     }
 
-    /** Desconto ainda nao utilizado - evita conceder duas vezes. */
     @Override
     public BigDecimal getDescontoDisponivel() {
         BigDecimal restante = desconto.subtract(totalDescontoConcedido());

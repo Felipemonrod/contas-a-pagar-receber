@@ -15,15 +15,6 @@ import com.ifgoianomih.relatorio_service.relatorio.RelatorioDtos.TotalPorCategor
 
 import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 
-/**
- * Mesmos endpoints, parametros e JSON do monolito: o front-end nao muda.
- *
- * Bulkhead "consulta" (Aula 14) nos tres: cada relatorio faz duas chamadas
- * remotas e agrega listas inteiras, entao sao as operacoes mais pesadas.
- * Limitar quantos rodam ao mesmo tempo evita que uma rajada de relatorios
- * prenda todas as threads e sobrecarregue os servicos de origem. Acima do
- * limite a resposta e 503 imediato (ver ApiExceptionHandler).
- */
 @RestController
 @RequestMapping("/api/relatorios")
 public class RelatorioController {

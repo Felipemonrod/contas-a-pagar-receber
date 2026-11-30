@@ -26,10 +26,6 @@ import com.ifgoianomih.conta_pagar_service.contapagar.dto.SimulacaoQuitacaoRespo
 
 import jakarta.validation.Valid;
 
-/**
- * Camada de entrada HTTP. Nao contem regra de negocio: recebe, delega ao
- * service e devolve o DTO de resposta.
- */
 @RestController
 @RequestMapping("/api/contas-pagar")
 public class ContaPagarController {
@@ -40,12 +36,6 @@ public class ContaPagarController {
         this.service = service;
     }
 
-    /**
-     * Bulkhead (Aula 14): no maximo N consultas executando AO MESMO TEMPO.
-     * A consulta por periodo pode varrer muitos titulos; se muitas chegarem
-     * juntas, as excedentes recebem 503 na hora, em vez de todas disputarem
-     * o banco e deixarem o servico lento para todo mundo.
-     */
     @GetMapping
     @Bulkhead(name = "consulta", type = Bulkhead.Type.SEMAPHORE)
     public List<ContaPagarResponse> listar(
@@ -65,10 +55,6 @@ public class ContaPagarController {
         return service.inadimplentes();
     }
 
-    /**
-     * RateLimiter (Aula 14): limita quantas insercoes entram por ciclo de
-     * tempo, impedindo a insercao em massa de titulos. Acima do limite: 429.
-     */
     @PostMapping
     @RateLimiter(name = "insercao")
     public ResponseEntity<ContaPagarResponse> lancar(@RequestBody @Valid ContaPagarRequest req) {
@@ -88,7 +74,6 @@ public class ContaPagarController {
         return service.simular(id, data);
     }
 
-    /** Registrar pagamento tambem e insercao: mesma cota do lancamento. */
     @PostMapping("/{id}/pagamento")
     @RateLimiter(name = "insercao")
     public ContaPagarResponse quitar(@PathVariable Long id, @RequestBody @Valid QuitacaoRequest req) {

@@ -1,25 +1,3 @@
-/**
- * Tela de Relatórios, ligada a /api/relatorios.
- *
- * Esta é a tela que mais mudou em relação ao protótipo, e por um motivo de
- * fundo: a API não devolve LINHAS para estes relatórios, devolve NÚMEROS já
- * somados pelo back-end — totais por período, saldos, dias de atraso.
- *
- * A tela antiga escolhia um cadastro e listava os registros dele filtrando
- * por data no navegador. Isso não tem correspondente na API, e repetir a
- * soma aqui seria refazer no front-end um trabalho que o back-end já faz, e
- * com risco de divergir dele. Por isso a tela passou a mostrar os três
- * relatórios que a API realmente oferece:
- *
- *   /resumo         posição do período: a pagar, a receber e os saldos
- *   /por-categoria  totais agrupados por categoria do plano de contas
- *   /inadimplencia  títulos vencidos e ainda em aberto
- *
- * Cada seção tem um gráfico (Apache ECharts) acima da tabela: o gráfico
- * mostra a proporção e a tendência, a tabela continua com os valores
- * exatos. O que cada gráfico analisa está em `graficos-do-relatorio.ts`.
- */
-
 import { lazy, Suspense, useMemo, useState, type FormEvent } from 'react';
 import { Button } from '../components';
 import { useRecurso } from '../hooks/useRecurso';
@@ -36,12 +14,6 @@ import {
   type GraficoMontado,
 } from './graficos-do-relatorio';
 
-/**
- * Periodo padrao: o ano corrente inteiro.
- *
- * Era uma data fixa de 2026, o que faria a tela abrir zerada em qualquer
- * ano seguinte. Agora sai da data de hoje.
- */
 function primeiroDiaDoAno(): string {
   return `${new Date().getFullYear()}-01-01`;
 }
@@ -50,10 +22,8 @@ function ultimoDiaDoAno(): string {
   return `${new Date().getFullYear()}-12-31`;
 }
 
-/** Formata um número como moeda brasileira. */
 const dinheiro = (valor: number) => displayValue(String(valor), 'money');
 
-/** Painel com os números de um lado do caixa. */
 function Posicao({ titulo, posicao }: { titulo: string; posicao: PosicaoApi }) {
   return (
     <section className="posicao-card">
@@ -88,13 +58,8 @@ function Posicao({ titulo, posicao }: { titulo: string; posicao: PosicaoApi }) {
   );
 }
 
-/**
- * O ECharts só é baixado quando esta tela é aberta. Ele é maior que todo o
- * resto da aplicação junto, e as outras telas não usam gráfico.
- */
 const Grafico = lazy(() => import('../ui/Grafico').then(modulo => ({ default: modulo.Grafico })));
 
-/** Gráfico com título e a frase que resume o que ele mostra. */
 function PainelDeGrafico({
   titulo,
   grafico,
@@ -116,8 +81,6 @@ function PainelDeGrafico({
 }
 
 export function Reports() {
-  // Campos do formulário e período exibido são estados separados: mexer nos
-  // campos não refaz as consultas até clicar em Visualizar.
   const [de, setDe] = useState(primeiroDiaDoAno);
   const [ate, setAte] = useState(ultimoDiaDoAno);
   const [periodo, setPeriodo] = useState({ de, ate });
@@ -144,7 +107,6 @@ export function Reports() {
     setPeriodo({ de, ate });
   }
 
-  /** Recarrega os três relatórios de uma vez. */
   function recarregarTudo() {
     resumo.recarregar();
     categorias.recarregar();
@@ -154,8 +116,6 @@ export function Reports() {
   const linhasDeCategoria = categorias.dados ?? [];
   const vencidos = inadimplencia.dados?.titulos ?? [];
 
-  // Memorizados para o gráfico só ser redesenhado quando os dados mudam,
-  // e não a cada tecla digitada nos campos de data.
   const composicao = useMemo(
     () => (resumo.dados ? graficoDeComposicao(resumo.dados) : null),
     [resumo.dados],
@@ -219,14 +179,12 @@ export function Reports() {
 
             <dl className="saldos">
               <div>
-                {/* Projetado: considera tudo que foi lançado no período. */}
                 <dt>Saldo projetado</dt>
                 <dd className={resumo.dados.saldoProjetado < 0 ? 'valor-negativo' : ''}>
                   {dinheiro(resumo.dados.saldoProjetado)}
                 </dd>
               </div>
               <div>
-                {/* Realizado: considera só o que já foi pago e recebido. */}
                 <dt>Saldo realizado</dt>
                 <dd className={resumo.dados.saldoRealizado < 0 ? 'valor-negativo' : ''}>
                   {dinheiro(resumo.dados.saldoRealizado)}

@@ -6,12 +6,6 @@ import java.time.temporal.ChronoUnit;
 
 import org.springframework.stereotype.Component;
 
-/**
- * STRATEGY: acrescimo proporcional aos dias de atraso.
- *
- * O livro tem o campo "Acrescimo" como valor unico. Aqui ele e por dia,
- * o que torna a regra explicita em vez de calculada na mao pelo usuario.
- */
 @Component
 public class JurosPorAtraso implements PoliticaEncargo {
 

@@ -18,19 +18,6 @@ import com.ifgoianomih.conta_pagar_service.contapagar.ContaPagarRepository;
 import com.ifgoianomih.conta_pagar_service.despesa.DespesaRepository;
 import com.ifgoianomih.conta_pagar_service.shared.exception.ServicoIndisponivelException;
 
-/**
- * Enunciado, secao 9: "indisponibilidade de um servico".
- *
- * Cenario: o pessoa-service ou o plano-conta-service esta fora do ar. A
- * integracao, depois de esgotar o Retry (ou com o circuito aberto), lanca
- * ServicoIndisponivelException - aqui isso e simulado direto no mock da
- * integracao. O comportamento real do Retry/Circuit Breaker esta em
- * integracao/ResilienciaPessoaIntegracaoTest.
- *
- * Resultado esperado: HTTP 503 com erro SERVICO_INDISPONIVEL (o pedido pode
- * estar correto, so nao deu para conferir agora) e NENHUM registro gravado
- * pela metade.
- */
 @Transactional
 @DisplayName("Indisponibilidade de um servico")
 class IndisponibilidadeServicoTest extends ContaPagarTesteBase {

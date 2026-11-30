@@ -16,12 +16,6 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-/**
- * Categoria financeira, hierarquica, como no livro (cap. 3, p. 48-49).
- * AUTO-RELACIONAMENTO 1:N: uma conta superior agrupa varias subcontas.
- *
- * RN01 - conta consolidada agrupa outras e nao recebe lancamento.
- */
 @Entity
 @Table(name = "plano_conta")
 @Getter
@@ -32,7 +26,6 @@ public class PlanoConta {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Codigo contabil: 1, 11, 11.01 ... */
     @Column(nullable = false, unique = true, length = 18)
     private String codigo;
 
@@ -49,7 +42,6 @@ public class PlanoConta {
     @Column(nullable = false)
     private Boolean consolidada = false;
 
-    /** RN01: so contas analiticas (nao consolidadas) recebem lancamento. */
     public boolean aceitaLancamento() {
         return Boolean.FALSE.equals(consolidada);
     }

@@ -1,10 +1,3 @@
-/**
- * Testes dos gráficos da tela de Relatórios.
- *
- * Funções puras: recebem a resposta da API e devolvem as opções do gráfico
- * e a frase de leitura, sem navegador e sem rede.
- */
-
 import { describe, expect, it } from 'vitest';
 import {
   graficoDeAtraso,
@@ -16,10 +9,8 @@ import {
 } from './graficos-do-relatorio';
 import type { PosicaoApi, ResumoApi, TituloVencidoApi, TotalPorCategoriaApi } from '../api/tipos';
 
-/** Remove o espaço especial que o Intl coloca depois de "R$". */
 const texto = (valor: string) => valor.replace(/\s/g, ' ');
 
-/** Lê os dados de uma série pelo nome. */
 function serie(opcoes: Record<string, unknown>, nome: string): number[] {
   const series = opcoes.series as { name: string; data: number[] }[];
   return series.find(s => s.name === nome)!.data;
@@ -89,7 +80,6 @@ describe('gráfico por categoria', () => {
     expect(categorias).toHaveLength(MAXIMO_DE_CATEGORIAS);
     const outras = categorias.at(-1)!;
     expect(outras.descricao).toBe('Outras (4)');
-    // As quatro menores: 93 + 92 + 91 + 90.
     expect(outras.totalAPagar).toBe(366);
   });
 

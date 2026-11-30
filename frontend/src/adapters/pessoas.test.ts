@@ -1,11 +1,3 @@
-/**
- * Testes do adapter de Pessoa.
- *
- * Nao usam rede: o adapter e uma funcao pura que recebe um objeto e devolve
- * outro. O exemplo de pessoa e o mesmo do CONTRATO-API.md, para que o teste
- * falhe se o contrato mudar.
- */
-
 import { describe, expect, it } from 'vitest';
 import {
   indiceDoEnderecoExibido,
@@ -17,7 +9,6 @@ import {
 } from './pessoas';
 import type { PessoaApi } from '../api/tipos';
 
-/** Resposta de exemplo copiada da secao 1 do contrato. */
 const pessoaDoContrato: PessoaApi = {
   id: 1,
   nome: 'Greensoft Informatica Ltda',
@@ -230,7 +221,6 @@ describe('ida e volta entre os dois formatos', () => {
 });
 
 describe('o que a tela nao mostra e preservado ao editar', () => {
-  /** Formulario preenchido como a tela de clientes o exibiria para Greensoft. */
   const comoNaTela = {
     Cliente: 'Greensoft Informatica Ltda',
     'CPF / CNPJ': '33.537.659/0007-11',
@@ -269,7 +259,6 @@ describe('o que a tela nao mostra e preservado ao editar', () => {
       ramal: '201',
       tipo: 'COMERCIAL',
     });
-    // O fax continua la, intacto.
     expect(corpo.telefones[1]).toEqual({ numero: '(11) 5584-2545', ramal: undefined, tipo: 'FAX' });
   });
 
@@ -297,7 +286,6 @@ describe('o que a tela nao mostra e preservado ao editar', () => {
       pessoaDoContrato,
     );
 
-    // Sai o telefone que a tela mostrava; o fax, que ela nao mostra, fica.
     expect(corpo.telefones).toEqual([
       { numero: '(11) 5584-2545', ramal: undefined, tipo: 'FAX' },
     ]);
@@ -305,11 +293,6 @@ describe('o que a tela nao mostra e preservado ao editar', () => {
 });
 
 describe('ordem dos telefones vinda da API', () => {
-  /**
-   * O back-end guarda os telefones num Set sem ordenacao, e devolve o fax
-   * antes do comercial. A tela precisa continuar exibindo e gravando o
-   * telefone comercial, e nao o primeiro item da lista.
-   */
   const faxPrimeiro: PessoaApi = {
     ...pessoaDoContrato,
     telefones: [
@@ -360,7 +343,6 @@ describe('ordem dos telefones vinda da API', () => {
 
 describe('campos que o formulario da tela nao tem', () => {
   it('mantem o contato ao gravar por um formulario sem o campo Contato', () => {
-    // O formulario de Fornecedor, vindo do livro, nao tem "Contato".
     const corpo = registroParaPessoa(
       { Fornecedor: 'Greensoft Informatica Ltda', 'CPF / CNPJ': '33.537.659/0007-11' },
       'FORNECEDOR',
@@ -427,7 +409,6 @@ describe('qual telefone e qual endereço a tela exibe', () => {
 });
 
 describe('dados comerciais do fornecedor', () => {
-  /** Fornecedor com os quatro campos do capítulo 5 preenchidos. */
   const comDadosComerciais: PessoaApi = {
     ...pessoaDoContrato,
     condicaoPagamento: '30/60/90 dias',
@@ -446,7 +427,6 @@ describe('dados comerciais do fornecedor', () => {
   });
 
   it('distingue prazo zero de prazo não informado', () => {
-    // Zero significa entrega imediata, e não "sem prazo".
     const imediata = pessoaParaRegistro(
       { ...comDadosComerciais, prazoEntregaDias: 0 },
       'FORNECEDOR',
@@ -475,7 +455,6 @@ describe('dados comerciais do fornecedor', () => {
 
     expect(corpo.condicaoPagamento).toBe('30/60/90 dias');
     expect(corpo.descontoNegociado).toBe('5% a vista');
-    // O prazo é número na API, e não texto como os outros três.
     expect(corpo.prazoEntregaDias).toBe(15);
     expect(corpo.vendedor).toBe('Wilson Souza');
   });
@@ -499,7 +478,6 @@ describe('dados comerciais do fornecedor', () => {
   });
 
   it('o formulário de cliente não tem estes campos e não os apaga', () => {
-    // A tela de Clientes não exibe nenhum deles; gravar por lá preserva.
     const corpo = registroParaPessoa(
       { Cliente: 'Greensoft', 'CPF / CNPJ': '1' },
       'CLIENTE',

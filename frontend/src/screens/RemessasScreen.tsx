@@ -1,16 +1,3 @@
-/**
- * Tela de Remessa de Titulos para Cartorio (livro, cap. 10 e 17).
- *
- * A regra RN09 so deixa protestar titulo VENCIDO e NAO QUITADO. Em vez de
- * aceitar qualquer titulo e deixar a API recusar com 422, o formulario
- * oferece apenas os titulos elegiveis, vindos de
- * /api/contas-receber/inadimplentes.
- *
- * Depois de enviada, a remessa anda por duas acoes proprias: Protestar e
- * Baixar. A situacao (ENVIADA / PROTESTADA / BAIXADA) nao e um campo que a
- * tela controla: a API a deriva das datas.
- */
-
 import { useState } from 'react';
 import { Button, DataTable, Modal } from '../components';
 import { RecordForm, type ListasDeEscolha } from '../RecordForm';
@@ -40,7 +27,6 @@ type Janela =
   | { tipo: 'baixar'; remessa: RemessaApi }
   | null;
 
-/** Data de hoje em `yyyy-MM-dd`, que e o formato que a API espera. */
 function hoje(): string {
   return new Date().toLocaleDateString('sv-SE');
 }
@@ -65,7 +51,6 @@ export function RemessasScreen({
   const remessas = recurso.dados ?? [];
   const linhas = remessas.map(remessaParaRegistro);
 
-  /** Cartórios e, por causa da RN09, só os títulos vencidos em aberto. */
   const listas: ListasDeEscolha = {
     'Cartório': (cartorios.dados ?? []).map(cartorio => cartorio.nome),
     'Número do Título': (elegiveis.dados ?? []).map(rotuloDoTitulo),
@@ -104,7 +89,6 @@ export function RemessasScreen({
     setJanela({ tipo: 'enviar' });
   }
 
-  /** Envia o titulo escolhido ao cartorio escolhido. */
   async function enviar(valores: Record<string, string>) {
     const cartorio = acharCartorioPorNome(valores['Cartório'] ?? '', cartorios.dados ?? []);
     if (!cartorio) {
@@ -134,7 +118,6 @@ export function RemessasScreen({
       setSelecionada(String(criada.id));
       onAviso(`Título ${criada.numeroTitulo} enviado a ${criada.cartorioNome}.`);
       recurso.recarregar();
-      // O titulo saiu da lista de elegiveis: so pode estar numa remessa.
       elegiveis.recarregar();
     } catch (problema: unknown) {
       setErroDoFormulario(problema);
@@ -143,7 +126,6 @@ export function RemessasScreen({
     }
   }
 
-  /** Registra o protesto ou a baixa, conforme a janela aberta. */
   async function movimentar(remessa: RemessaApi, acao: 'protestar' | 'baixar') {
     setSalvando(true);
     try {
@@ -186,7 +168,6 @@ export function RemessasScreen({
     );
   }
 
-  /** Quantos títulos estão vencidos e ainda não foram para nenhum cartório. */
   const quantidadeElegivel = elegiveis.dados?.length ?? 0;
 
   return (
@@ -219,8 +200,6 @@ export function RemessasScreen({
         />
       )}
 
-      {/* Diz de antemão se há o que protestar, para o usuário não abrir
-          o formulário e encontrar a lista vazia. */}
       {!elegiveis.carregando && !elegiveis.erro && (
         <div className="filter-summary">
           {quantidadeElegivel
