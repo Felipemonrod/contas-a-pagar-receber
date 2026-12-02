@@ -1,16 +1,3 @@
--- =====================================================================
--- Cartorios e remessa de titulos para protesto
--- (livro, cap. 10 e 17; estruturas no cap. 5, p. 73 e 77)
---
--- RN16: titulo vencido e nao recebido pode ser enviado a protesto. A
--- remessa guarda tres datas - envio, protesto e baixa - e o cartorio
--- precisa estar cadastrado antes.
---
--- Diferenca em relacao ao livro: la a remessa referenciava o titulo pelo
--- numero (texto). Aqui e chave estrangeira para conta_receber, o que
--- impede remessa de titulo inexistente.
--- =====================================================================
-
 CREATE TABLE cartorio (
     id       BIGINT      NOT NULL AUTO_INCREMENT,
     nome     VARCHAR(60) NOT NULL,

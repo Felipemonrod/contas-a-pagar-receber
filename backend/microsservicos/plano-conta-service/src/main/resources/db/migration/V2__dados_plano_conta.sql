@@ -1,11 +1,3 @@
--- =====================================================================
--- plano-conta-service - carga inicial do plano de contas.
---
--- INSERTs copiados do V2 do monolito, identicos.
--- =====================================================================
-
--- Plano de contas inicial, seguindo a estrutura hierarquica do livro
--- (cap. 3, p. 49-50): contas consolidadas agrupam e nao recebem lancamento.
 INSERT INTO plano_conta (codigo, descricao, superior_id, consolidada) VALUES
     ('1',      'ATIVO',                  NULL, TRUE),
     ('2',      'PASSIVO',                NULL, TRUE);

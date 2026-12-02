@@ -1,11 +1,3 @@
--- Plano de contas para os testes de integracao.
---
--- No ambiente real estes registros vem da migration V2 do Flyway. Como os
--- testes rodam em H2 com o schema gerado pelo Hibernate, o Flyway fica
--- desligado e a carga precisa ser feita aqui.
---
--- Mantenha em sincronia com V2__dados_plano_conta.sql.
-
 -- As consolidadas primeiro, para que as filhas possam referenciar o id do pai.
 INSERT INTO plano_conta (id, codigo, descricao, superior_id, consolidada) VALUES
     (1, '1',  'ATIVO',              NULL, TRUE),
@@ -24,6 +16,4 @@ INSERT INTO plano_conta (id, codigo, descricao, superior_id, consolidada) VALUES
     (12, '21.05', 'Telefone',            4, FALSE),
     (13, '21.06', 'Condominio',          4, FALSE);
 
--- O Hibernate gerou a chave como IDENTITY; depois dos inserts manuais a
--- sequencia precisa continuar de onde paramos.
 ALTER TABLE plano_conta ALTER COLUMN id RESTART WITH 100;

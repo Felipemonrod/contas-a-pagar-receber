@@ -20,8 +20,6 @@
 		<spring-cloud.version>2025.1.5</spring-cloud.version>
 	</properties>
 
-	<!-- Sem JPA, MySQL e Flyway: este servico nao tem banco. Ele busca os
-	     titulos por REST nos servicos donos dos dados. -->
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -48,9 +46,6 @@
 			<artifactId>spring-cloud-starter-openfeign</artifactId>
 		</dependency>
 
-		<!-- Resilience4j (Aulas 12 e 14). A exclusao e a dependencia
-		     resilience4j-spring-boot4 seguem o slide da Aula 14, para o
-		     Spring Boot 4 reconhecer RateLimiter e Bulkhead. -->
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
 			<artifactId>spring-cloud-starter-circuitbreaker-resilience4j</artifactId>

@@ -1,8 +1,3 @@
--- =====================================================================
--- Carga das tabelas de dominio. Sao dados fixos do sistema, nao de teste:
--- as regras de negocio referenciam estes codigos diretamente.
--- =====================================================================
-
 INSERT INTO papel (codigo, descricao) VALUES
     ('CLIENTE',    'Cliente - origem de contas a receber'),
     ('FORNECEDOR', 'Fornecedor - origem de contas a pagar');
@@ -29,8 +24,6 @@ INSERT INTO forma_pagamento (codigo, descricao) VALUES
     ('CHEQUE',        'Cheque'),
     ('CARTAO',        'Cartao');
 
--- Plano de contas inicial, seguindo a estrutura hierarquica do livro
--- (cap. 3, p. 49-50): contas consolidadas agrupam e nao recebem lancamento.
 INSERT INTO plano_conta (codigo, descricao, superior_id, consolidada) VALUES
     ('1',      'ATIVO',                  NULL, TRUE),
     ('2',      'PASSIVO',                NULL, TRUE);

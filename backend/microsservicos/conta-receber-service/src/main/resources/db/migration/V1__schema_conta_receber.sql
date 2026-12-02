@@ -1,36 +1,3 @@
--- =====================================================================
--- conta-receber-service - schema inicial.
---
--- Tabelas copiadas do monolito (V1, V5, V6 e V7), com os MESMOS nomes de
--- tabela e coluna. Diferencas, todas por causa da divisao em servicos:
---
---  1. pessoa_id e plano_conta_id continuam existindo, mas SEM chave
---     estrangeira: as tabelas pessoa e plano_conta agora moram em outros
---     bancos (pessoa_service e plano_conta_service), e um banco nao
---     consegue garantir FK para outro. A integridade passa a ser
---     conferida pela aplicacao, com uma chamada REST antes de gravar.
---
---  2. Colunas de copia: pessoa_nome, pessoa_documento e categoria (e
---     pessoa_nome no cheque). Guardam o que a listagem precisa mostrar,
---     para nao chamar outro servico a cada linha listada (consistencia
---     eventual, Aula 7).
---
---  3. As tabelas de dominio (situacao, tipo de titulo, forma de pagamento)
---     tem uma copia aqui, com os mesmos codigos, porque sao usadas so por
---     contas a pagar e a receber e quase nunca mudam.
---
---  4. lancamento_id fica sem FK pelo mesmo motivo do item 1: o lancamento
---     contabil mora no plano-conta-service.
---
---  5. Banco, agencia, conta corrente, cartorio, remessa e cheque moram
---     TODOS neste servico, entao as FKs entre eles (e para conta_receber)
---     continuam como no monolito.
--- =====================================================================
-
--- ---------------------------------------------------------------------
--- 1. TABELAS DE DOMINIO (copia das do monolito)
--- ---------------------------------------------------------------------
-
 CREATE TABLE situacao_conta (
     id        BIGINT      NOT NULL AUTO_INCREMENT,
     codigo    VARCHAR(20) NOT NULL,
@@ -54,10 +21,6 @@ CREATE TABLE forma_pagamento (
     PRIMARY KEY (id),
     CONSTRAINT uk_forma_pagamento_codigo UNIQUE (codigo)
 ) ENGINE = InnoDB;
-
--- ---------------------------------------------------------------------
--- 2. CONTAS A RECEBER
--- ---------------------------------------------------------------------
 
 CREATE TABLE conta_receber (
     id                BIGINT        NOT NULL AUTO_INCREMENT,
@@ -119,12 +82,6 @@ CREATE TABLE recebimento (
 
 CREATE INDEX ix_recebimento_data ON recebimento (data_recebimento);
 
--- ---------------------------------------------------------------------
--- 3. CADASTRO BANCARIO (livro, cap. 9) - igual ao V5 do monolito.
---    Banco -> agencia -> conta corrente: cadeia 1:N de tres niveis, com
---    as FKs locais mantidas (as tres tabelas estao neste banco).
--- ---------------------------------------------------------------------
-
 CREATE TABLE banco (
     id     BIGINT      NOT NULL AUTO_INCREMENT,
     codigo VARCHAR(4)  NOT NULL,
@@ -166,13 +123,6 @@ CREATE TABLE conta_corrente (
 CREATE INDEX ix_agencia_banco ON agencia (banco_id);
 CREATE INDEX ix_conta_corrente_agencia ON conta_corrente (agencia_id);
 
--- ---------------------------------------------------------------------
--- 4. CARTORIO E REMESSA PARA PROTESTO (livro, cap. 10 e 17) - igual ao
---    V6 do monolito. RN16: titulo vencido e nao recebido pode ir a
---    protesto. A remessa aponta para conta_receber, que esta neste mesmo
---    banco, entao a FK continua.
--- ---------------------------------------------------------------------
-
 CREATE TABLE cartorio (
     id       BIGINT      NOT NULL AUTO_INCREMENT,
     nome     VARCHAR(60) NOT NULL,
@@ -201,15 +151,6 @@ CREATE TABLE remessa_cartorio (
 
 CREATE INDEX ix_remessa_cartorio ON remessa_cartorio (cartorio_id);
 CREATE INDEX ix_remessa_data     ON remessa_cartorio (data_remessa);
-
--- ---------------------------------------------------------------------
--- 5. CHEQUE PRE-DATADO (livro, cap. 16) - V7 do monolito.
---    RN15: recebimento com data de deposito futura, vinculado a cliente,
---    banco, agencia e conta corrente. Funciona como garantia.
---    O emitente (pessoa) mora no pessoa-service: pessoa_id fica sem FK e
---    o nome e copiado em pessoa_nome. A conta corrente e o titulo
---    garantido estao neste banco: essas FKs continuam.
--- ---------------------------------------------------------------------
 
 CREATE TABLE cheque_pre_datado (
     id                BIGINT        NOT NULL AUTO_INCREMENT,

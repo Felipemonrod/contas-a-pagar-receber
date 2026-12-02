@@ -501,7 +501,12 @@ it('navega pelas 13 telas e permite voltar ao menu', async () => {
     window.location.hash = '#/relatorios';
     render(<App />);
 
-    const grafico = await screen.findByRole('img', { name: /Situação dos valores do período/ });
+    // O ECharts e carregado sob demanda; a primeira carga pode passar de 1 s.
+    const grafico = await screen.findByRole(
+      'img',
+      { name: /Situação dos valores do período/ },
+      { timeout: 15000 },
+    );
     expect(grafico).toHaveAccessibleName(/pago 0% do valor a pagar/);
     expect(grafico.querySelector('svg')).not.toBeNull();
 

@@ -132,8 +132,6 @@ export function graficoPorCategoria(linhas: TotalPorCategoriaApi[]): GraficoMont
   const rotulo = (linha: TotalPorCategoriaApi) =>
     linha.codigo ? `${linha.codigo} ${linha.descricao}` : linha.descricao;
 
-
-  
 const opcoes: EChartsCoreOption = {
     ...base(),
     grid: { top: 36, left: 8, right: 40, bottom: 8, containLabel: true },

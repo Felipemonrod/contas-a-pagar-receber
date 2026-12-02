@@ -1,31 +1,3 @@
--- =====================================================================
--- conta-pagar-service - schema inicial.
---
--- Tabelas copiadas do monolito (V1, V3 e V7), com os MESMOS nomes de
--- tabela e coluna. Diferencas, todas por causa da divisao em servicos:
---
---  1. pessoa_id e plano_conta_id continuam existindo, mas SEM chave
---     estrangeira: as tabelas pessoa e plano_conta agora moram em outros
---     bancos (pessoa_service e plano_conta_service), e um banco nao
---     consegue garantir FK para outro. A integridade passa a ser
---     conferida pela aplicacao, com uma chamada REST antes de gravar.
---
---  2. Colunas de copia: pessoa_nome, pessoa_documento e categoria.
---     Guardam o que a listagem precisa mostrar, para nao chamar outro
---     servico a cada titulo listado (consistencia eventual, Aula 7).
---
---  3. As tabelas de dominio (situacao, tipo de titulo, forma de pagamento)
---     tem uma copia aqui, com os mesmos codigos, porque sao usadas so por
---     contas a pagar e a receber e quase nunca mudam.
---
---  4. lancamento_id fica sem FK pelo mesmo motivo do item 1: o lancamento
---     contabil mora no plano-conta-service.
--- =====================================================================
-
--- ---------------------------------------------------------------------
--- 1. TABELAS DE DOMINIO (copia das do monolito)
--- ---------------------------------------------------------------------
-
 CREATE TABLE situacao_conta (
     id        BIGINT      NOT NULL AUTO_INCREMENT,
     codigo    VARCHAR(20) NOT NULL,
@@ -49,10 +21,6 @@ CREATE TABLE forma_pagamento (
     PRIMARY KEY (id),
     CONSTRAINT uk_forma_pagamento_codigo UNIQUE (codigo)
 ) ENGINE = InnoDB;
-
--- ---------------------------------------------------------------------
--- 2. CONTAS A PAGAR
--- ---------------------------------------------------------------------
 
 CREATE TABLE conta_pagar (
     id                BIGINT        NOT NULL AUTO_INCREMENT,
@@ -113,12 +81,6 @@ CREATE TABLE pagamento (
 ) ENGINE = InnoDB;
 
 CREATE INDEX ix_pagamento_data ON pagamento (data_pagamento);
-
--- ---------------------------------------------------------------------
--- 3. DESPESAS (livro, cap. 3 p. 51 e 54-55; cap. 13)
---    A despesa e a PREVISAO de um gasto fixo; vira titulo quando a fatura
---    chega. Fica neste servico porque so existe para gerar conta a pagar.
--- ---------------------------------------------------------------------
 
 CREATE TABLE despesa (
     id                  BIGINT        NOT NULL AUTO_INCREMENT,

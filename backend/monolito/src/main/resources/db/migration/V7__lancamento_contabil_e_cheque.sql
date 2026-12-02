@@ -1,15 +1,3 @@
--- =====================================================================
--- Lancamento contabil e cheque pre-datado
--- (livro, cap. 12 e 16; estruturas no cap. 5, p. 75 e 77)
---
--- RN14: todo lancamento tem uma conta de credito e uma de debito, valor,
--- data e status - partida dobrada, refletindo ativo e passivo.
---
--- RN15: o cheque pre-datado e um recebimento com data de deposito
--- futura, vinculado a cliente, banco, agencia e conta corrente.
--- Funciona como garantia.
--- =====================================================================
-
 CREATE TABLE lancamento (
     id                BIGINT        NOT NULL AUTO_INCREMENT,
     conta_credito_id  BIGINT        NOT NULL,
@@ -29,14 +17,6 @@ CREATE TABLE lancamento (
 
 CREATE INDEX ix_lancamento_data ON lancamento (data);
 
--- ---------------------------------------------------------------------
--- Vinculo do movimento financeiro com a contabilidade.
---
--- No livro, Despesa.db, Pagamento.db e Recebimento.db tinham todas um
--- campo "Lancamento". Aqui ele e opcional: o titulo existe mesmo sem
--- contabilizacao, e a FK e preenchida quando o lancamento e feito.
--- ---------------------------------------------------------------------
-
 ALTER TABLE despesa
     ADD COLUMN lancamento_id BIGINT NULL,
     ADD CONSTRAINT fk_despesa_lancamento FOREIGN KEY (lancamento_id) REFERENCES lancamento (id);
@@ -48,15 +28,6 @@ ALTER TABLE conta_pagar
 ALTER TABLE conta_receber
     ADD COLUMN lancamento_id BIGINT NULL,
     ADD CONSTRAINT fk_conta_receber_lancamento FOREIGN KEY (lancamento_id) REFERENCES lancamento (id);
-
--- ---------------------------------------------------------------------
--- Cheque pre-datado
---
--- Diferenca em relacao ao livro: la o cheque guardava Banco, Agencia e
--- ContaCorrente em colunas separadas. Aqui aponta para conta_corrente,
--- que ja conhece a agencia e o banco - evita a inconsistencia de um
--- cheque apontar para uma conta que nao pertence aquela agencia.
--- ---------------------------------------------------------------------
 
 CREATE TABLE cheque_pre_datado (
     id                BIGINT        NOT NULL AUTO_INCREMENT,

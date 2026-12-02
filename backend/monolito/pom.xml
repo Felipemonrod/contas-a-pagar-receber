@@ -38,8 +38,6 @@
 			<artifactId>mysql-connector-j</artifactId>
 			<scope>runtime</scope>
 		</dependency>
-		<!-- No Spring Boot 4 a autoconfiguracao do Flyway vive neste modulo;
-		     apenas o flyway-core nao ativa as migrations. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-flyway</artifactId>

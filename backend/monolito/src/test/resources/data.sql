@@ -1,11 +1,3 @@
--- Dados de dominio para os testes de integracao.
---
--- No ambiente real estes registros vem da migration V2 do Flyway. Como os
--- testes rodam em H2 com o schema gerado pelo Hibernate, o Flyway fica
--- desligado e a carga precisa ser feita aqui.
---
--- Mantenha em sincronia com V2__dados_dominio.sql.
-
 INSERT INTO papel (codigo, descricao) VALUES
     ('CLIENTE',    'Cliente - origem de contas a receber'),
     ('FORNECEDOR', 'Fornecedor - origem de contas a pagar');
@@ -31,8 +23,6 @@ INSERT INTO forma_pagamento (codigo, descricao) VALUES
     ('CHEQUE',        'Cheque'),
     ('CARTAO',        'Cartao');
 
--- Plano de contas: as consolidadas primeiro, para que as filhas possam
--- referenciar o id do pai.
 INSERT INTO plano_conta (id, codigo, descricao, superior_id, consolidada) VALUES
     (1, '1',  'ATIVO',              NULL, TRUE),
     (2, '2',  'PASSIVO',            NULL, TRUE),
@@ -50,8 +40,6 @@ INSERT INTO plano_conta (id, codigo, descricao, superior_id, consolidada) VALUES
     (12, '21.05', 'Telefone',            4, FALSE),
     (13, '21.06', 'Condominio',          4, FALSE);
 
--- O Hibernate gerou a chave como IDENTITY; depois dos inserts manuais a
--- sequencia precisa continuar de onde paramos.
 ALTER TABLE plano_conta ALTER COLUMN id RESTART WITH 100;
 
 -- Cadastro bancario minimo para os testes (livro, cap. 9)
@@ -59,8 +47,6 @@ INSERT INTO banco (id, codigo, nome) VALUES
     (1, '001', 'Banco do Brasil S/A'),
     (2, '341', 'Banco Itau S/A');
 
--- criado_em e NOT NULL e o schema gerado pelo Hibernate nao tem DEFAULT,
--- entao precisa vir no INSERT.
 INSERT INTO agencia (id, banco_id, numero, nome, gerente, criado_em) VALUES
     (1, 1, '1234', 'Agencia Centro', 'Carlos Lima', CURRENT_TIMESTAMP),
     (2, 2, '5678', 'Agencia Jabaquara', 'Ana Souza', CURRENT_TIMESTAMP);

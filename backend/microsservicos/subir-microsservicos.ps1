@@ -1,16 +1,3 @@
-# =====================================================================
-# Sobe todos os microsservicos do Projeto CPR, cada um na sua janela.
-#
-# Pre-requisito: MySQL no ar  ->  cd backend ; docker compose up -d
-#
-# Uso (PowerShell, dentro de backend\microsservicos):
-#     .\subir-microsservicos.ps1
-#
-# A ordem importa (Aula 11): o naming-server (Eureka) sobe primeiro, para
-# que os servicos consigam se registrar; o api-gateway sobe por ultimo.
-# Para parar, feche as janelas (ou Ctrl+C em cada uma).
-# =====================================================================
-
 $raiz = $PSScriptRoot
 
 function Iniciar-Servico([string]$nome) {

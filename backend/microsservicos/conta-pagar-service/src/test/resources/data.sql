@@ -1,14 +1,3 @@
--- Dados de dominio para os testes do conta-pagar-service.
---
--- No ambiente real estes registros vem da migration V2 do Flyway. Como os
--- testes rodam em H2 com o schema gerado pelo Hibernate, o Flyway fica
--- desligado e a carga precisa ser feita aqui.
---
--- Pessoa e plano de contas NAO ficam neste banco: moram no pessoa-service
--- e no plano-conta-service, e nos testes sao simulados com @MockitoBean.
---
--- Mantenha em sincronia com V2__dados_dominio.sql.
-
 INSERT INTO situacao_conta (codigo, descricao) VALUES
     ('ABERTA',    'Titulo lancado e ainda nao quitado'),
     ('PARCIAL',   'Titulo com quitacao parcial'),

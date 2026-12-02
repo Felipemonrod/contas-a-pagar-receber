@@ -1,6 +1,3 @@
--- Dados de dominio (copia do V2 do monolito, mesmos codigos).
--- As regras de negocio referenciam estes codigos diretamente.
-
 INSERT INTO situacao_conta (codigo, descricao) VALUES
     ('ABERTA',    'Titulo lancado e ainda nao quitado'),
     ('PARCIAL',   'Titulo com quitacao parcial'),

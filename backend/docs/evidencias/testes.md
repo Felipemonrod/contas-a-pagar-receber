@@ -47,6 +47,27 @@ pela execucao integrada (secao 2).
 | Entradas invalidas | *IntegracaoTest, PessoaCadastroTest | Corpo vazio, papel invalido, datas invertidas | 400 VALIDACAO com a lista de campos, ou 422 |
 | Operacoes repetidas ou duplicadas | OperacoesDuplicadasTest, ContaReceberIntegracaoTest | Mesmo POST duas vezes; quitar duas vezes; gerar titulo duas vezes da mesma despesa | 1a aceita, 2a recusada com 422; so 1 registro gravado |
 
+### Front-end — `npm test`
+
+O front-end passou a apontar para o api-gateway e ganhou os graficos dos
+relatorios e a validacao por campo. Os testes rodam contra uma API em
+memoria, sem o back-end no ar (execucao de 02/12/2026):
+
+```
+ Test Files  7 passed (7)
+      Tests  142 passed (142)
+```
+
+| Arquivo | Testes |
+|---|---:|
+| App.test.tsx (fluxos de tela) | 36 |
+| adapters/pessoas.test.ts | 47 |
+| adapters/plano-contas.test.ts | 16 |
+| adapters/titulos.test.ts | 13 |
+| adapters/despesas.test.ts | 11 |
+| screens/graficos-do-relatorio.test.ts | 10 |
+| ui/regras-dos-campos.test.ts | 9 |
+
 ## 2. Execucao integrada pelo api-gateway
 
 Ambiente: MySQL 8.4 no Docker (porta 3307, um banco por servico), os sete
@@ -85,6 +106,32 @@ todas as chamadas feitas em `http://localhost:9500/api`, como o front-end faz.
 
 Resultado: 34 chamadas (algumas linhas da tabela agrupam mais de uma),
 todas com o status esperado.
+
+### Colecao do Postman pelo api-gateway
+
+[`docs/Projeto-CPR-microsservicos.postman_collection.json`](../Projeto-CPR-microsservicos.postman_collection.json)
+executada em 02/12/2026, em ordem, com o banco recriado do zero
+(`docker compose down -v && docker compose up -d`) e os 7 servicos no ar.
+Intervalo de 600 ms entre as requisicoes, para nao esbarrar no RateLimiter.
+
+```
+1. Plano de Contas                        3 requisicoes   OK
+2. Pessoas                                5 requisicoes   OK
+3. Contas a Pagar                         7 requisicoes   OK
+4. Contas a Receber                       3 requisicoes   OK
+5. Despesas (RN03)                        3 requisicoes   OK
+6. Relatorios                             3 requisicoes   OK
+7. Bancos e Contas Correntes              5 requisicoes   OK
+8. Cheques Pre-Datados                    8 requisicoes   OK
+10. Cartorios e Protesto                  7 requisicoes   OK
+11. Lancamentos Contabeis                 6 requisicoes   OK
+9. Cenarios de Erro                       8 requisicoes   OK
+
+Requisicoes: 58/58 sem falha  |  Verificacoes: 56/56 passaram
+```
+
+As mesmas 58 requisicoes e verificacoes que passaram no monolito (Etapa 1)
+passam pelo gateway sem nenhuma alteracao na colecao alem do `baseUrl`.
 
 ## 3. Falhas parciais (servico fora do ar)
 

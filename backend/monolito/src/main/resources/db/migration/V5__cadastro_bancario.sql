@@ -1,15 +1,3 @@
--- =====================================================================
--- Cadastro bancario (livro, cap. 9 e cap. 5 p. 73, 76 e 79)
---
--- Banco.db, Agencia.db e ContaCorrente.db formam uma cadeia 1:N de tres
--- niveis: um banco tem varias agencias, uma agencia tem varias contas.
---
--- Diferenca em relacao ao livro: la a chave de Agencia era so o numero da
--- agencia, o que impediria duas agencias de numero igual em bancos
--- diferentes. Aqui a chave e artificial e a unicidade e por (banco,
--- numero) - mesma correcao aplicada em ContaCorrente.
--- =====================================================================
-
 CREATE TABLE banco (
     id     BIGINT      NOT NULL AUTO_INCREMENT,
     codigo VARCHAR(4)  NOT NULL,

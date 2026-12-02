@@ -1,13 +1,3 @@
--- Dados de dominio para os testes de integracao.
---
--- No ambiente real estes registros vem da migration V2 do Flyway. Como os
--- testes rodam em H2 com o schema gerado pelo Hibernate, o Flyway fica
--- desligado e a carga precisa ser feita aqui.
---
--- Mantenha em sincronia com V2__dados_dominio.sql. Papel e plano de contas
--- nao existem neste servico: moram no pessoa-service e no
--- plano-conta-service, simulados nos testes.
-
 INSERT INTO situacao_conta (codigo, descricao) VALUES
     ('ABERTA',    'Titulo lancado e ainda nao quitado'),
     ('PARCIAL',   'Titulo com quitacao parcial'),
@@ -34,8 +24,6 @@ INSERT INTO banco (id, codigo, nome) VALUES
     (1, '001', 'Banco do Brasil S/A'),
     (2, '341', 'Banco Itau S/A');
 
--- criado_em e NOT NULL e o schema gerado pelo Hibernate nao tem DEFAULT,
--- entao precisa vir no INSERT.
 INSERT INTO agencia (id, banco_id, numero, nome, gerente, criado_em) VALUES
     (1, 1, '1234', 'Agencia Centro', 'Carlos Lima', CURRENT_TIMESTAMP),
     (2, 2, '5678', 'Agencia Jabaquara', 'Ana Souza', CURRENT_TIMESTAMP);

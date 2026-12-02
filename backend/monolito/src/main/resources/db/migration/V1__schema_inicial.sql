@@ -1,19 +1,3 @@
--- =====================================================================
--- Projeto CPR - Contas a Pagar e a Receber
--- Schema inicial normalizado ate a 3a Forma Normal.
---
--- Base: livro "Delphi 4 - Contas a Pagar e a Receber" (Shiraishi/Cortes),
--- capitulo 5, paginas 69-79. O modelo original em Paradox e desnormalizado;
--- as decisoes de normalizacao estao comentadas em cada bloco.
--- =====================================================================
-
--- ---------------------------------------------------------------------
--- 1. TABELAS DE DOMINIO
---    3FN: no livro, "Tipo" do titulo e "Situacao" seriam texto livre
---    dentro da propria conta. Extraidas para tabelas proprias, a descricao
---    passa a depender apenas da chave da tabela de dominio.
--- ---------------------------------------------------------------------
-
 CREATE TABLE papel (
     id        BIGINT      NOT NULL AUTO_INCREMENT,
     codigo    VARCHAR(20) NOT NULL,
@@ -46,9 +30,6 @@ CREATE TABLE forma_pagamento (
     CONSTRAINT uk_forma_pagamento_codigo UNIQUE (codigo)
 ) ENGINE = InnoDB;
 
--- 3FN: no livro, Cidade e Estado ficavam na propria linha do cliente.
--- Como UF depende funcionalmente da cidade (e nao do cliente), havia
--- dependencia transitiva. Cidade vira entidade propria.
 CREATE TABLE cidade (
     id   BIGINT      NOT NULL AUTO_INCREMENT,
     nome VARCHAR(80) NOT NULL,
@@ -56,13 +37,6 @@ CREATE TABLE cidade (
     PRIMARY KEY (id),
     CONSTRAINT uk_cidade_nome_uf UNIQUE (nome, uf)
 ) ENGINE = InnoDB;
-
--- ---------------------------------------------------------------------
--- 2. PESSOA
---    O livro tem Cliente.db e Fornecedor.db com estruturas quase iguais.
---    Unificadas em PESSOA; o papel (cliente/fornecedor) vira N:N, o que
---    elimina a gambiarra de um campo "tipo = AMBOS".
--- ---------------------------------------------------------------------
 
 CREATE TABLE pessoa (
     id                 BIGINT       NOT NULL AUTO_INCREMENT,
@@ -77,10 +51,6 @@ CREATE TABLE pessoa (
     CONSTRAINT uk_pessoa_documento UNIQUE (documento)
 ) ENGINE = InnoDB;
 
--- >>> RELACIONAMENTO N:N <<<
--- Uma pessoa pode ser cliente e fornecedor ao mesmo tempo; um papel e
--- exercido por varias pessoas. 2FN: a tabela so tem a chave composta,
--- nenhum atributo depende de apenas parte dela.
 CREATE TABLE pessoa_papel (
     pessoa_id BIGINT NOT NULL,
     papel_id  BIGINT NOT NULL,
@@ -89,9 +59,6 @@ CREATE TABLE pessoa_papel (
     CONSTRAINT fk_pessoa_papel_papel  FOREIGN KEY (papel_id)  REFERENCES papel (id)
 ) ENGINE = InnoDB;
 
--- >>> RELACIONAMENTO 1:N <<<
--- 1FN: o livro guardava um unico endereco achatado na linha do cliente.
--- Uma pessoa pode ter endereco comercial, de cobranca e de entrega.
 CREATE TABLE endereco (
     id          BIGINT       NOT NULL AUTO_INCREMENT,
     pessoa_id   BIGINT       NOT NULL,
@@ -107,9 +74,6 @@ CREATE TABLE endereco (
     CONSTRAINT fk_endereco_cidade FOREIGN KEY (cidade_id) REFERENCES cidade (id)
 ) ENGINE = InnoDB;
 
--- >>> RELACIONAMENTO 1:N <<<
--- 1FN: o livro tinha as colunas Telefone, Ramal, Fax e Internet lado a
--- lado - um grupo repetitivo classico. Vira uma linha por telefone.
 CREATE TABLE telefone (
     id        BIGINT      NOT NULL AUTO_INCREMENT,
     pessoa_id BIGINT      NOT NULL,
@@ -119,11 +83,6 @@ CREATE TABLE telefone (
     PRIMARY KEY (id),
     CONSTRAINT fk_telefone_pessoa FOREIGN KEY (pessoa_id) REFERENCES pessoa (id) ON DELETE CASCADE
 ) ENGINE = InnoDB;
-
--- ---------------------------------------------------------------------
--- 3. PLANO DE CONTAS (categorias financeiras)
---    Auto-relacionamento 1:N, exatamente como o livro (campo Superior).
--- ---------------------------------------------------------------------
 
 CREATE TABLE plano_conta (
     id          BIGINT      NOT NULL AUTO_INCREMENT,
@@ -135,10 +94,6 @@ CREATE TABLE plano_conta (
     CONSTRAINT uk_plano_conta_codigo UNIQUE (codigo),
     CONSTRAINT fk_plano_conta_superior FOREIGN KEY (superior_id) REFERENCES plano_conta (id)
 ) ENGINE = InnoDB;
-
--- ---------------------------------------------------------------------
--- 4. CONTAS A PAGAR
--- ---------------------------------------------------------------------
 
 CREATE TABLE conta_pagar (
     id                BIGINT        NOT NULL AUTO_INCREMENT,
@@ -166,11 +121,6 @@ CREATE TABLE conta_pagar (
 CREATE INDEX ix_conta_pagar_venc    ON conta_pagar (vencimento, situacao_id);
 CREATE INDEX ix_conta_pagar_pessoa  ON conta_pagar (pessoa_id);
 
--- >>> RELACIONAMENTO N:N COM ATRIBUTO <<<
--- Um titulo pode ser rateado entre varias categorias (ex.: uma fatura de
--- energia dividida entre Administrativo e Producao) e uma categoria
--- recebe rateio de varios titulos. O valor rateado depende das DUAS
--- partes da chave - por isso mora aqui e nao em conta_pagar (2FN).
 CREATE TABLE rateio_conta_pagar (
     id             BIGINT        NOT NULL AUTO_INCREMENT,
     conta_pagar_id BIGINT        NOT NULL,
@@ -183,9 +133,6 @@ CREATE TABLE rateio_conta_pagar (
     CONSTRAINT ck_rateio_cp_valor CHECK (valor > 0)
 ) ENGINE = InnoDB;
 
--- >>> RELACIONAMENTO 1:N <<<
--- Um titulo pode ser quitado em mais de um pagamento (parcial).
--- No livro isso era uma unica data "Pagto" na propria conta.
 CREATE TABLE pagamento (
     id                 BIGINT        NOT NULL AUTO_INCREMENT,
     conta_pagar_id     BIGINT        NOT NULL,
@@ -202,10 +149,6 @@ CREATE TABLE pagamento (
 ) ENGINE = InnoDB;
 
 CREATE INDEX ix_pagamento_data ON pagamento (data_pagamento);
-
--- ---------------------------------------------------------------------
--- 5. CONTAS A RECEBER (espelho de contas a pagar)
--- ---------------------------------------------------------------------
 
 CREATE TABLE conta_receber (
     id                BIGINT        NOT NULL AUTO_INCREMENT,
